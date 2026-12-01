@@ -77,7 +77,7 @@ jobs:
           lfs: true
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.1
         with:
           # renovate: datasource=github-releases depName=astral-sh/uv
           version: "0.13.10"
@@ -102,7 +102,7 @@ jobs:
           # two lines below -- it parses as a comment, is silently read by nothing, and
           # the pin rots at whatever it was set to.
           # renovate: datasource=pypi depName=cyclonedx-bom
-          uvx --from cyclonedx-bom==9.0.1 cyclonedx-py requirements sbom-requirements.txt \
+          uvx --from cyclonedx-bom==9.0.2 cyclonedx-py requirements sbom-requirements.txt \
             --output-format JSON --output-file sbom.cdx.json
 
       - name: Store the distribution packages
@@ -179,7 +179,7 @@ jobs:
           path: sbom/
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.1
         with:
           # renovate: datasource=github-releases depName=astral-sh/uv
           version: "0.13.10"
