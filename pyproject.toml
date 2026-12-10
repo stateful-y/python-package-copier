@@ -35,7 +35,7 @@ tests = [
     # never sees here, so unformatted code ships and a generated project's first
     # hook run reformats template-owned files and reds its CI. Pinned to
     # match the lint group so the check agrees with what a project would run.
-    "ruff==0.17.6",
+    "ruff==0.17.7",
     # tests/test_logo_generation.py opens the logos the copy task renders, to check
     # their mode, size and transparency rather than comparing bytes.
     "pillow>=10.1",
@@ -45,7 +45,7 @@ lint = [
     # lets the automerged lockfile refresh pull in a linter release whose new rules
     # fail unchanged files. Pinned, linters move only in the `lint-tools` PR.
     "interrogate==1.7.0",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
     "rumdl==0.4.1",
 ]
 docs = [
