@@ -72,6 +72,7 @@ jobs:
       - name: Checkout the release tag
         uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: {% raw %}${{ steps.find_tag.outputs.version }}{% endraw %}
           lfs: true
@@ -133,6 +134,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: main
 
