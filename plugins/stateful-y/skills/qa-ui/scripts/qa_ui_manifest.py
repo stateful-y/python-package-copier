@@ -49,7 +49,7 @@ def is_test_file(path: Path, src: Path) -> bool:
 
 def line_count(path: Path) -> int:
     """Count the lines of a file."""
-    return len(path.read_text().splitlines())
+    return len(path.read_text(encoding="utf-8").splitlines())
 
 
 def group_of(path: Path, src: Path) -> str:
@@ -68,7 +68,7 @@ def read_changed(arg: str | None) -> set[str] | None:
     """Read CHANGED_FILES from a file or stdin, skipping the ``changed`` header line."""
     if arg is None:
         return None
-    text = sys.stdin.read() if arg == "-" else Path(arg).read_text()
+    text = sys.stdin.read() if arg == "-" else Path(arg).read_text(encoding="utf-8")
     return {line.strip() for line in text.splitlines() if line.strip() and not line.startswith(("INCREMENTAL", "FULL"))}
 
 
@@ -103,7 +103,7 @@ def cmd_ts_units(root: Path, args: argparse.Namespace) -> None:
     changed = read_changed(args.changed)
     groups: dict[str, list[Path]] = {}
     for f in ts_files(scope):
-        if changed is not None and str(f.relative_to(root)) not in changed:
+        if changed is not None and f.relative_to(root).as_posix() not in changed:
             continue
         groups.setdefault(group_of(f, src), []).append(f)
     n = 0
@@ -111,7 +111,7 @@ def cmd_ts_units(root: Path, args: argparse.Namespace) -> None:
         for i, batch in enumerate(pack(files, args.max_lines, args.max_files), 1):
             n += 1
             lines = sum(c for _, c in batch)
-            listing = ", ".join(str(f.relative_to(root)) for f, _ in batch)
+            listing = ", ".join(f.relative_to(root).as_posix() for f, _ in batch)
             print(f"UNIT\t{group}#{i}\tlines={lines}\tfiles={listing}")
     print(f"TOTAL\tunits={n}")
 
@@ -193,12 +193,12 @@ def cmd_ts_imports(root: Path, args: argparse.Namespace) -> None:
     unresolved: list[str] = []
     for f in files:
         a = node_of(f, src)
-        for spec, type_only in iter_specifiers(f.read_text()):
+        for spec, type_only in iter_specifiers(f.read_text(encoding="utf-8")):
             if not spec.startswith("."):
                 continue
             target = resolve(f, spec)
             if target is None:
-                unresolved.append(f"  {f.relative_to(root)}\t{spec!r}")
+                unresolved.append(f"  {f.relative_to(root).as_posix()}\t{spec!r}")
                 continue
             if target.suffix not in {".ts", ".tsx"} or not target.resolve().is_relative_to(src.resolve()):
                 continue
@@ -230,7 +230,7 @@ def cmd_ts_imports(root: Path, args: argparse.Namespace) -> None:
     print("NEVER_IMPORTED (no other module imports it; candidates for dead-module; entry points excluded)")
     never = [f for f in files if f.name not in args.entry_point and f.resolve() not in imported]
     for f in never:
-        print(f"  {f.relative_to(root)}")
+        print(f"  {f.relative_to(root).as_posix()}")
     if not never:
         print("  none")
 
@@ -338,7 +338,7 @@ EXPORTED_TYPE = re.compile(r"^export\s+(interface|type|enum)\s+(\w+)", re.M)
 
 def client_calls(client: Path) -> list[tuple[str, int, str, str]]:
     """List ``(function, line, path, returned type)`` for every ``fetch*`` in the client."""
-    text = client.read_text()
+    text = client.read_text(encoding="utf-8")
     starts = list(FETCH.finditer(text))
     calls = []
     for i, m in enumerate(starts):
@@ -412,7 +412,7 @@ def cmd_contract(root: Path, args: argparse.Namespace) -> None:
 
     print(f"TYPE (exported types in {types} and {client}: kind, name, file:line)")
     for source in (types, client):
-        text = (root / source).read_text()
+        text = (root / source).read_text(encoding="utf-8")
         for m in EXPORTED_TYPE.finditer(text):
             print(f"  {m.group(1)}\t{m.group(2)}\t{source}:{text.count(chr(10), 0, m.start()) + 1}")
 
@@ -449,4 +449,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows uses another encoding for pipes, and page titles or paths can hold any character.
+    for stream in (sys.stdin, sys.stdout):
+        stream.reconfigure(encoding="utf-8")
     sys.exit(main())

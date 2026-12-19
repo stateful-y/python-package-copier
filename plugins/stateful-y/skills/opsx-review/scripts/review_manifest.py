@@ -260,7 +260,9 @@ def referenced_in_text(p: str, blob: str) -> bool:
 # openspec CLI wrappers
 # --------------------------------------------------------------------------- #
 def openspec_json(root: Path, args: list[str]) -> dict:
-    proc = subprocess.run(["openspec", *args, "--json"], cwd=root, capture_output=True, text=True, check=False)
+    proc = subprocess.run(
+        ["openspec", *args, "--json"], cwd=root, capture_output=True, text=True, encoding="utf-8", check=False
+    )
     if proc.returncode != 0:
         raise ManifestError(f"openspec {' '.join(args)} failed: {proc.stderr.strip() or proc.stdout.strip()}")
     try:
@@ -275,6 +277,7 @@ def validate(root: Path, name: str) -> dict:
         cwd=root,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     try:

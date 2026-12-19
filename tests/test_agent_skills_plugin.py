@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -40,7 +41,7 @@ BUNDLED_FILE = re.compile(r"(?<![\w./}-])((?:references|assets|scripts)/[\w-]+\.
 
 
 def _frontmatter(skill):
-    text = (skill / "SKILL.md").read_text()
+    text = (skill / "SKILL.md").read_text(encoding="utf-8")
     match = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
     assert match, f"{skill.name} has no frontmatter"
     return dict(line.split(": ", 1) for line in match.group(1).splitlines() if ": " in line)
@@ -55,9 +56,9 @@ def test_the_plugin_has_skills():
 
 
 def test_both_catalogs_name_the_same_plugin_and_folder():
-    claude = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
-    codex = json.loads((ROOT / ".agents" / "plugins" / "marketplace.json").read_text())
-    manifest = json.loads((PLUGIN / "plugin.json").read_text())
+    claude = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    codex = json.loads((ROOT / ".agents" / "plugins" / "marketplace.json").read_text(encoding="utf-8"))
+    manifest = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
 
     assert claude["name"] == codex["name"]
     assert [entry["name"] for entry in claude["plugins"]] == [manifest["name"]]
@@ -67,8 +68,8 @@ def test_both_catalogs_name_the_same_plugin_and_folder():
 
 def test_no_version_pins_the_plugin():
     # Claude Code reads a version from either file and then stops delivering new commits.
-    assert "version" not in json.loads((PLUGIN / "plugin.json").read_text())
-    catalog = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
+    assert "version" not in json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
+    catalog = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     assert all("version" not in entry for entry in catalog["plugins"])
 
 
@@ -84,7 +85,7 @@ def test_skill_name_matches_its_folder_and_it_has_a_description(skill):
 
 @pytest.mark.parametrize("skill", SKILLS, ids=_skill_ids())
 def test_every_file_a_skill_names_exists(skill):
-    text = (skill / "SKILL.md").read_text()
+    text = (skill / "SKILL.md").read_text(encoding="utf-8")
     for sibling, name in SIBLING_FILE.findall(text):
         assert (skill.parent / sibling / name).is_file(), f"{skill.name} names {sibling}/{name}"
     for name in BUNDLED_FILE.findall(text):
@@ -96,13 +97,13 @@ PLUGIN_FILES = sorted(p for p in PLUGIN.rglob("*") if p.is_file() and "__pycache
 
 @pytest.mark.parametrize("path", PLUGIN_FILES, ids=lambda p: p.name)
 def test_no_plugin_file_names_a_machine_path(path):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     assert [banned for banned in BANNED_TEXT if banned in text] == []
 
 
 @pytest.mark.parametrize("skill", SKILLS, ids=_skill_ids())
 def test_no_skill_names_a_repository(skill):
-    text = (skill / "SKILL.md").read_text()
+    text = (skill / "SKILL.md").read_text(encoding="utf-8")
     assert [banned for banned in BANNED_IN_SKILLS if banned in text] == []
 
 
@@ -113,7 +114,7 @@ DASH = re.compile("[–—]")
 @pytest.mark.parametrize("skill", HAND_WRITTEN_SKILLS, ids=lambda skill: skill.name)
 def test_no_hand_written_skill_file_holds_a_dash(skill):
     files = sorted(p for p in skill.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
-    with_dash = [str(p.relative_to(ROOT)) for p in files if DASH.search(p.read_text())]
+    with_dash = [str(p.relative_to(ROOT)) for p in files if DASH.search(p.read_text(encoding="utf-8"))]
     assert with_dash == [], f"em or en dash in {with_dash}"
 
 
@@ -124,7 +125,7 @@ EVAL_FILES = sorted((PLUGIN / "skills").glob("*/evals/evals.json"))
 def test_every_eval_file_is_valid(path):
     skill = path.parent.parent
     try:
-        evals = json.loads(path.read_text())
+        evals = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
         pytest.fail(f"{skill.name}: evals.json is not valid JSON: {error}")
     assert evals.get("skill_name") == skill.name, f"{skill.name}: skill_name is {evals.get('skill_name')!r}"
@@ -146,7 +147,7 @@ def test_every_notice_names_a_license_file_that_ships_with_the_plugin():
     notices = sorted((PLUGIN / "skills").glob("*/NOTICE.md"))
     assert notices
     for notice in notices:
-        named = re.findall(r"`(licenses/[\w.-]+)`", notice.read_text())
+        named = re.findall(r"`(licenses/[\w.-]+)`", notice.read_text(encoding="utf-8"))
         assert len(named) == 1, f"{notice.parent.name} names {named}"
         assert (PLUGIN / named[0]).is_file(), f"{notice.parent.name} names {named[0]}"
 
@@ -170,7 +171,7 @@ def test_no_committed_openspec_file_names_a_skill_with_a_slash():
     with_slash = [
         str(path.relative_to(ROOT))
         for path in files
-        if REFRESH.drop_slash_from_skill_names(path.read_text()) != path.read_text()
+        if REFRESH.drop_slash_from_skill_names(path.read_text(encoding="utf-8")) != path.read_text(encoding="utf-8")
     ]
 
     assert with_slash == []
@@ -195,7 +196,7 @@ def test_the_version_goes_into_the_metadata_block(frontmatter, expected):
 
 def _write_skill(folder, text):
     folder.mkdir(parents=True)
-    (folder / "SKILL.md").write_text(text)
+    (folder / "SKILL.md").write_text(text, encoding="utf-8")
     return folder
 
 
@@ -233,19 +234,49 @@ def test_the_refresh_removes_nothing_when_the_cli_writes_no_skill(tmp_path):
 
 
 def test_the_qa_manifest_lists_plugin_and_codex_skills(tmp_path):
-    (tmp_path / "pyproject.toml").write_text('[project]\nname = "demo"\n')
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "demo"\n', encoding="utf-8")
     (tmp_path / "src" / "demo").mkdir(parents=True)
-    (tmp_path / "src" / "demo" / "__init__.py").write_text("")
+    (tmp_path / "src" / "demo" / "__init__.py").write_text("", encoding="utf-8")
     for folder in ("plugins/stateful-y/skills/plugin-skill", ".agents/skills/codex-skill"):
         (tmp_path / folder).mkdir(parents=True)
-        (tmp_path / folder / "SKILL.md").write_text("---\nname: x\n---\n")
+        (tmp_path / folder / "SKILL.md").write_text("---\nname: x\n---\n", encoding="utf-8")
 
     result = subprocess.run(
-        [sys.executable, str(MANIFEST), "profile"], cwd=tmp_path, capture_output=True, text=True, check=True
+        [sys.executable, str(MANIFEST), "profile"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
     )
 
     assert "SKILLS\tplugins/stateful-y/skills: plugin-skill" in result.stdout
     assert "SKILLS\t.agents/skills: codex-skill" in result.stdout
+
+
+def test_the_qa_manifest_reads_and_prints_utf8_under_another_locale(tmp_path):
+    # An ASCII locale stands in for the Windows code page, so this fails on every system.
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "demo"\n', encoding="utf-8")
+    (tmp_path / "src" / "demo").mkdir(parents=True)
+    (tmp_path / "src" / "demo" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "docs" / "pages").mkdir(parents=True)
+    (tmp_path / "docs" / "pages" / "notes.md").write_text("# Notes\n", encoding="utf-8")
+    (tmp_path / "mkdocs.yml").write_text("nav:\n  - Diátaxis → Notes: pages/notes.md\n", encoding="utf-8")
+    env = {**os.environ, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}
+    env.pop("PYTHONIOENCODING", None)
+
+    result = subprocess.run(
+        [sys.executable, str(MANIFEST), "docs"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "Diátaxis → Notes" in result.stdout
 
 
 def test_the_change_review_reads_a_task_s_wrapped_lines():

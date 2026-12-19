@@ -67,7 +67,7 @@ def add_generated_by(text, version):
 
 def is_generated(skill):
     """Whether the script wrote this plugin skill, judged from its frontmatter only."""
-    match = _FRONTMATTER.match((skill / "SKILL.md").read_text())
+    match = _FRONTMATTER.match((skill / "SKILL.md").read_text(encoding="utf-8"))
     return bool(match and _GENERATED_BY.search(match.group(1)))
 
 
@@ -86,7 +86,7 @@ def generate_skills(folder):
     (home / ".config" / "openspec").mkdir(parents=True)
     project.mkdir()
     config = {"profile": "custom", "workflows": WORKFLOWS}
-    (home / ".config" / "openspec" / "config.json").write_text(json.dumps(config))
+    (home / ".config" / "openspec" / "config.json").write_text(json.dumps(config), encoding="utf-8", newline="\n")
     env = {
         **os.environ,
         "HOME": str(home),
@@ -104,6 +104,7 @@ def generate_skills(folder):
             check=True,
             capture_output=True,
             text=True,
+            encoding="utf-8",
         ).stdout
 
     version = run("--version").strip()
@@ -121,9 +122,15 @@ def main():
             shutil.rmtree(target, ignore_errors=True)
             shutil.copytree(generated / name, target)
             for path in sorted(target.rglob("*.md")):
-                path.write_text(drop_slash_from_skill_names(path.read_text()))
-            (target / "SKILL.md").write_text(add_generated_by((target / "SKILL.md").read_text(), version))
-            (target / "NOTICE.md").write_text(NOTICE.format(version=version))
+                path.write_text(
+                    drop_slash_from_skill_names(path.read_text(encoding="utf-8")), encoding="utf-8", newline="\n"
+                )
+            (target / "SKILL.md").write_text(
+                add_generated_by((target / "SKILL.md").read_text(encoding="utf-8"), version),
+                encoding="utf-8",
+                newline="\n",
+            )
+            (target / "NOTICE.md").write_text(NOTICE.format(version=version), encoding="utf-8", newline="\n")
     print(f"Refreshed {len(names)} skills from OpenSpec {version}.")
 
 

@@ -75,7 +75,7 @@ def read_toml(path: Path) -> dict:
             f"cannot parse {path.name}: needs Python >= 3.11 or the tomli package "
             f"(this is Python {sys.version.split()[0]}); rerun with the project's interpreter"
         )
-    return tomllib.loads(path.read_text())
+    return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
 def read_pyproject(root: Path) -> dict:
@@ -130,7 +130,7 @@ def subpackage_of(module: Path, src: Path) -> str:
 
 
 def git(root: Path, *args: str) -> str:
-    out = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=False)
+    out = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8", check=False)
     if out.returncode != 0:
         raise ManifestError(f"git {' '.join(args)} failed: {out.stderr.strip()}")
     return out.stdout
@@ -139,7 +139,7 @@ def git(root: Path, *args: str) -> str:
 def docs_config(root: Path) -> tuple[str, Path | None, Path]:
     """Return (engine, config file, docs dir)."""
     if (root / "mkdocs.yml").exists():
-        text = (root / "mkdocs.yml").read_text()
+        text = (root / "mkdocs.yml").read_text(encoding="utf-8")
         m = re.search(r"^docs_dir:\s*['\"]?([^'\"\s]+)", text, re.M)
         return "mkdocs", root / "mkdocs.yml", root / (m.group(1) if m else "docs")
     if (root / "zensical.toml").exists():
@@ -155,7 +155,7 @@ def latest_reports(root: Path) -> list[Path]:
 
 
 def report_header(path: Path) -> dict:
-    text = "\n".join(path.read_text().splitlines()[:12])
+    text = "\n".join(path.read_text(encoding="utf-8").splitlines()[:12])
     scope = re.search(r"^Scope:\s*(.+?)\s*/\s*(\S+)", text, re.M)
     sha = re.search(r"^Commit:\s*([0-9a-f]{7,40})", text, re.M)
     dims = []
@@ -182,7 +182,7 @@ def cmd_profile(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> No
         f"PROJECT\troot={root}\tdist={project.get('name', '?')}\trequires-python={project.get('requires-python', '?')}"
     )
     layout = "src" if src.parts[0] == "src" else "flat"
-    print(f"PACKAGE\timport={pkg}\tsource_root={src}\tlayout={layout}")
+    print(f"PACKAGE\timport={pkg}\tsource_root={src.as_posix()}\tlayout={layout}")
 
     subs: dict[str, list[int]] = {}
     for f in py_files(root / src):
@@ -214,15 +214,17 @@ def cmd_profile(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> No
     hooks = []
     for name in (".pre-commit-config.yaml", ".pre-commit-config.yml"):
         if (root / name).exists():
-            hooks += re.findall(r"^\s*-\s*id:\s*([\w.-]+)", (root / name).read_text(), re.M)
+            hooks += re.findall(r"^\s*-\s*id:\s*([\w.-]+)", (root / name).read_text(encoding="utf-8"), re.M)
     if (root / "prek.toml").exists():
-        hooks += re.findall(r'\bid\s*=\s*"([\w.-]+)"', (root / "prek.toml").read_text())
+        hooks += re.findall(r'\bid\s*=\s*"([\w.-]+)"', (root / "prek.toml").read_text(encoding="utf-8"))
     print(f"  pre-commit hooks: {', '.join(hooks) or 'none'}")
     for jf in ("justfile", "Justfile", ".justfile"):
         if (root / jf).exists():
             recipes = [
                 m.group(1)
-                for m in re.finditer(r"^@?([A-Za-z_][\w-]*)(?:\s+[^:\n=]*)?:(?!=)", (root / jf).read_text(), re.M)
+                for m in re.finditer(
+                    r"^@?([A-Za-z_][\w-]*)(?:\s+[^:\n=]*)?:(?!=)", (root / jf).read_text(encoding="utf-8"), re.M
+                )
                 if m.group(1) not in {"set", "alias", "export", "import", "mod"}
             ]
             print(f"  just recipes: {', '.join(recipes)}")
@@ -230,13 +232,13 @@ def cmd_profile(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> No
     wf = sorted((root / ".github" / "workflows").glob("*.y*ml"))
     names = []
     for w in wf:
-        m = re.search(r"^name:\s*['\"]?(.+?)['\"]?\s*$", w.read_text(), re.M)
+        m = re.search(r"^name:\s*['\"]?(.+?)['\"]?\s*$", w.read_text(encoding="utf-8"), re.M)
         names.append(f"{w.name} ({m.group(1) if m else '?'})")
     print(f"  ci workflows: {'; '.join(names) or 'none'}")
 
     engine, cfg, docs_dir = docs_config(root)
-    cfg_rel = cfg.relative_to(root) if cfg else "none"
-    docs_rel = docs_dir.relative_to(root) if docs_dir.exists() else "none"
+    cfg_rel = cfg.relative_to(root).as_posix() if cfg else "none"
+    docs_rel = docs_dir.relative_to(root).as_posix() if docs_dir.exists() else "none"
     print(f"DOCS\tengine={engine}\tconfig={cfg_rel}\tdocs_dir={docs_rel}")
 
     conv_files = [
@@ -248,21 +250,25 @@ def cmd_profile(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> No
     ]
     print("CONVENTIONS\t" + "\t".join(f"{c}={'yes' if (root / c).exists() else 'no'}" for c in conv_files))
     skill_dirs = [".claude/skills", ".github/skills", ".agents/skills"]
-    skill_dirs += sorted(str(p.relative_to(root)) for p in root.glob("plugins/*/skills"))
+    skill_dirs += sorted(p.relative_to(root).as_posix() for p in root.glob("plugins/*/skills"))
     for base in skill_dirs:
         d = root / base
         if d.is_dir():
             print(f"SKILLS\t{base}: {', '.join(sorted(p.name for p in d.iterdir() if (p / 'SKILL.md').exists()))}")
     cmds = root / ".claude" / "commands"
     if cmds.is_dir():
-        print(f"COMMANDS\t.claude/commands: {', '.join(sorted(str(p.relative_to(cmds)) for p in cmds.rglob('*.md')))}")
+        print(
+            f"COMMANDS\t.claude/commands: {', '.join(sorted(p.relative_to(cmds).as_posix() for p in cmds.rglob('*.md')))}"
+        )
 
     accepted = root / "reviews" / "accepted.md"
-    n_acc = len(re.findall(r"^\s*-\s*`[^`]+`", accepted.read_text(), re.M)) if accepted.exists() else 0
+    n_acc = len(re.findall(r"^\s*-\s*`[^`]+`", accepted.read_text(encoding="utf-8"), re.M)) if accepted.exists() else 0
     print(f"REVIEWS\taccepted={'reviews/accepted.md' if accepted.exists() else 'none'} ({n_acc} ids)")
     for rep in latest_reports(root)[-3:]:
         h = report_header(rep)
-        print(f"  {rep.relative_to(root)}\tdims={','.join(h['dims']) or '?'}\tpath={h['path']}\tcommit={h['sha']}")
+        print(
+            f"  {rep.relative_to(root).as_posix()}\tdims={','.join(h['dims']) or '?'}\tpath={h['path']}\tcommit={h['sha']}"
+        )
 
 
 # --------------------------------------------------------------------------- #
@@ -287,7 +293,7 @@ def cmd_changed(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> No
         )
         if ok.returncode != 0:
             continue
-        print(f"INCREMENTAL\tbase={h['sha']}\treport={rep.relative_to(root)}")
+        print(f"INCREMENTAL\tbase={h['sha']}\treport={rep.relative_to(root).as_posix()}")
         print(git(root, "diff", f"{h['sha']}..HEAD", "--name-only").rstrip())
         return
     print(
@@ -318,7 +324,7 @@ def pack(files: list[Path], root: Path, max_lines: int, max_files: int) -> list[
 def read_changed(arg: str | None) -> set[str] | None:
     if arg is None:
         return None
-    text = sys.stdin.read() if arg == "-" else Path(arg).read_text()
+    text = sys.stdin.read() if arg == "-" else Path(arg).read_text(encoding="utf-8")
     return {line.strip() for line in text.splitlines() if line.strip() and not line.startswith(("INCREMENTAL", "FULL"))}
 
 
@@ -332,7 +338,7 @@ def cmd_units(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
     groups: dict[str, list[Path]] = {}
     if args.kind == "source":
         for f in py_files(scope):
-            rel = str(f.relative_to(root))
+            rel = f.relative_to(root).as_posix()
             if changed is not None and rel not in changed:
                 continue
             groups.setdefault(subpackage_of(f, root / src), []).append(f)
@@ -357,8 +363,10 @@ def cmd_units(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
         if changed is not None:
             keep = {}
             for sub, files in groups.items():
-                paired = [str(p.relative_to(root)) for p in py_files(root / src) if subpackage_of(p, root / src) == sub]
-                if changed & ({str(p.relative_to(root)) for p in files} | set(paired)):
+                paired = [
+                    p.relative_to(root).as_posix() for p in py_files(root / src) if subpackage_of(p, root / src) == sub
+                ]
+                if changed & ({p.relative_to(root).as_posix() for p in files} | set(paired)):
                     keep[sub] = files
             groups = keep
     n = 0
@@ -370,7 +378,7 @@ def cmd_units(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
         for i, batch in enumerate(pack(files, root, args.max_lines, args.max_files), 1):
             n += 1
             lines = sum(c for _, c in batch)
-            listing = ", ".join(str(f.relative_to(root)) for f, _ in batch)
+            listing = ", ".join(f.relative_to(root).as_posix() for f, _ in batch)
             print(f"UNIT\t{sub}#{i}\tlines={lines}{pair}\tfiles={listing}")
     print(f"TOTAL\tunits={n}")
 
@@ -426,7 +434,7 @@ def cmd_imports(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> No
     edges: dict[tuple[str, str], bool] = {}
     imported: set[str] = set()
     for mod, f in modules.items():
-        tree = ast.parse(f.read_text(), filename=str(f))
+        tree = ast.parse(f.read_text(encoding="utf-8"), filename=str(f))
         rel = f.relative_to(base)
         a = rel.parts[0] if len(rel.parts) > 1 else "(root)" if f.name == "__init__.py" else f"{f.stem}.py"
         for target, type_only in iter_imports(tree, mod, f.name == "__init__.py"):
@@ -460,7 +468,7 @@ def cmd_imports(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> No
     for mod, f in sorted(modules.items()):
         if f.name in {"__init__.py", "__main__.py"} or mod in imported:
             continue
-        print(f"  {mod}\t{f.relative_to(root)}")
+        print(f"  {mod}\t{f.relative_to(root).as_posix()}")
 
 
 def strongly_connected(graph: dict[str, set[str]]) -> list[set[str]]:
@@ -584,10 +592,10 @@ def cmd_surface(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> No
     hits = 0
     pat = re.compile(r"DeprecationWarning|FutureWarning|PendingDeprecationWarning|@deprecated|deprecated\(")
     for f in py_files(root / src):
-        for i, line in enumerate(f.read_text().splitlines(), 1):
+        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             if pat.search(line):
                 hits += 1
-                print(f"  {f.relative_to(root)}:{i}\t{line.strip()[:120]}")
+                print(f"  {f.relative_to(root).as_posix()}:{i}\t{line.strip()[:120]}")
     if not hits:
         print("  none")
 
@@ -607,13 +615,13 @@ def cmd_tests(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
 
     markers: dict[str, int] = {}
     for p in test_files:
-        for m in re.findall(r"pytest\.mark\.(\w+)", p.read_text()):
+        for m in re.findall(r"pytest\.mark\.(\w+)", p.read_text(encoding="utf-8")):
             markers[m] = markers.get(m, 0) + 1
     print(f"MARKERS\t{dict(sorted(markers.items(), key=lambda kv: -kv[1]))}")
 
     tested = {p.stem.removeprefix("test_") for p in test_files}
     unmatched = sorted(
-        str(f.relative_to(root)) for f in src_mods if not f.name.startswith("_") and f.stem not in tested
+        f.relative_to(root).as_posix() for f in src_mods if not f.name.startswith("_") and f.stem not in tested
     )
     print("UNMATCHED (public modules with no name-matched test file; a signal, never a finding by itself)")
     for u in unmatched or ["none"]:
@@ -622,14 +630,16 @@ def cmd_tests(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
     scan = test_files + list(tests.rglob("conftest.py")) + py_files(root / src)
     suite: dict[Path, list[str]] = {}
     for f in scan:
-        text = f.read_text()
+        text = f.read_text(encoding="utf-8")
         found = [name for name, pat in SYSTEMATIC_PATTERNS.items() if pat.search(text)]
         if found:
             suite[f] = found
-    gens = sorted({g for f in py_files(root / src) for g in re.findall(r"def (_yield_\w+_checks)", f.read_text())})
+    gens = sorted({
+        g for f in py_files(root / src) for g in re.findall(r"def (_yield_\w+_checks)", f.read_text(encoding="utf-8"))
+    })
     print("SYSTEMATIC_SUITE (files using a check-suite or inventory-sweep pattern)")
     for f, found in sorted(suite.items()):
-        print(f"  {f.relative_to(root)}\t{', '.join(found)}")
+        print(f"  {f.relative_to(root).as_posix()}\t{', '.join(found)}")
     if not suite:
         print("  none (no systematic check suite detected; coverage-gap is not applicable)")
     print(f"GENERATORS\t{', '.join(gens) or 'none'}")
@@ -638,7 +648,7 @@ def cmd_tests(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
     entries: list[str] = []
     declaring: set[Path] = set()
     for f in (f for f in suite if f.is_relative_to(tests)):
-        for node in ast.parse(f.read_text()).body:
+        for node in ast.parse(f.read_text(encoding="utf-8")).body:
             if isinstance(node, ast.Assign):
                 targets = node.targets
             elif isinstance(node, ast.AnnAssign) and node.value is not None:
@@ -653,7 +663,7 @@ def cmd_tests(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
                 value = ast.literal_eval(node.value)
             except ValueError:
                 value = ast.unparse(node.value)[:300]
-            print(f"  {f.relative_to(root)}:{node.lineno}\t{','.join(names)}\t{value}")
+            print(f"  {f.relative_to(root).as_posix()}:{node.lineno}\t{','.join(names)}\t{value}")
             if isinstance(value, dict):
                 entries += [k for k in value if isinstance(k, str)]
             elif isinstance(value, (set, list, tuple, frozenset)):
@@ -662,11 +672,11 @@ def cmd_tests(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
         print("  none")
         return
     print("EXCLUDED_ENTRY_COVERAGE (COVERED = another test file names it and runs a check suite; GAP otherwise)")
-    texts = {f: f.read_text() for f in test_files if f not in declaring}
+    texts = {f: f.read_text(encoding="utf-8") for f in test_files if f not in declaring}
     for name in sorted(set(entries)):
         hits = [f for f, text in texts.items() if name in text]
         suite_hits = [f for f in hits if set(suite.get(f, ())) - {"inventory sweep"}]
-        where = ", ".join(str(f.relative_to(root)) for f in (suite_hits or hits)[:2]) or "-"
+        where = ", ".join(f.relative_to(root).as_posix() for f in (suite_hits or hits)[:2]) or "-"
         print(f"  {'COVERED' if suite_hits else 'GAP'}\t{name}\t{where}")
 
 
@@ -706,13 +716,13 @@ def classify(title: str | None, path: str | None) -> str | None:
 def cmd_docs(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None:
     engine, cfg, docs_dir = docs_config(root)
     if not docs_dir.is_dir():
-        raise ManifestError(f"no docs directory ({docs_dir.relative_to(root)})")
-    print(f"DOCS\tengine={engine}\tdocs_dir={docs_dir.relative_to(root)}")
+        raise ManifestError(f"no docs directory ({docs_dir.relative_to(root).as_posix()})")
+    print(f"DOCS\tengine={engine}\tdocs_dir={docs_dir.relative_to(root).as_posix()}")
 
     quads: dict[str, list[str]] = {}
     source = "directory names"
     if engine == "mkdocs":
-        nav = parse_mkdocs_nav(cfg.read_text())
+        nav = parse_mkdocs_nav(cfg.read_text(encoding="utf-8"))
         if nav:
             source = "mkdocs.yml nav"
             top = min(i for i, _, _ in nav)
@@ -724,7 +734,7 @@ def cmd_docs(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None:
                     quads.setdefault(current, []).append(path)
     if not quads:
         for f in sorted(docs_dir.rglob("*.md")):
-            rel = str(f.relative_to(docs_dir))
+            rel = f.relative_to(docs_dir).as_posix()
             dirs = f.relative_to(docs_dir).parts[:-1]
             quad = next((q for q, pat in QUADRANT_PATTERNS if any(pat.search(d) for d in dirs)), None)
             quads.setdefault(quad or "Other", []).append(rel)
@@ -743,9 +753,9 @@ def cmd_docs(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None:
     print("GLOSSARY_TERMS (*[term]: definition lines under the docs dir)")
     n = 0
     for f in sorted(docs_dir.rglob("*.md")):
-        for m in re.finditer(r"^\*\[([^\]]+)\]:\s*(.+)$", f.read_text(), re.M):
+        for m in re.finditer(r"^\*\[([^\]]+)\]:\s*(.+)$", f.read_text(encoding="utf-8"), re.M):
             n += 1
-            print(f"  {f.relative_to(root)}\t{m.group(1)}\t{m.group(2)[:100]}")
+            print(f"  {f.relative_to(root).as_posix()}\t{m.group(1)}\t{m.group(2)[:100]}")
     if not n:
         print("  none (no abbreviation glossary; the glossary category is not applicable)")
 
@@ -753,26 +763,30 @@ def cmd_docs(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None:
     n = 0
     examples = root / "examples"
     for f in py_files(examples) if examples.is_dir() else []:
-        m = re.search(r'"companion"\s*:\s*"([^"]+)"', f.read_text())
+        m = re.search(r'"companion"\s*:\s*"([^"]+)"', f.read_text(encoding="utf-8"))
         if m:
             n += 1
-            print(f"  {m.group(1)}\t{f.relative_to(root)}")
+            print(f"  {m.group(1)}\t{f.relative_to(root).as_posix()}")
     if not n:
         print("  none")
     marker = "<!-- COMPANION_NOTEBOOKS -->"
-    markers = [str(f.relative_to(root)) for f in sorted(docs_dir.rglob("*.md")) if marker in f.read_text()]
+    markers = [
+        f.relative_to(root).as_posix()
+        for f in sorted(docs_dir.rglob("*.md"))
+        if marker in f.read_text(encoding="utf-8")
+    ]
     print(f"COMPANION_MARKER_PAGES\t{len(markers)}\t{', '.join(markers)}")
 
     print(f"API_PAGES (docs pages documenting a {pkg} symbol: name-as-filename or ::: directive)")
     n = 0
     for f in sorted(docs_dir.rglob("*.md")):
         rel = f.relative_to(docs_dir)
-        names = set(re.findall(rf"^:::\s*({re.escape(pkg)}(?:\.\w+)*)", f.read_text(), re.M))
+        names = set(re.findall(rf"^:::\s*({re.escape(pkg)}(?:\.\w+)*)", f.read_text(encoding="utf-8"), re.M))
         if f.stem.startswith(pkg + "."):
             names.add(f.stem)
         for name in sorted(names):
             n += 1
-            print(f"  {name}\t/{rel.with_suffix('')}/")
+            print(f"  {name}\t/{rel.with_suffix('').as_posix()}/")
     if not n:
         print("  none (API pages are generated at build time or absent; derive links from the docs config)")
 
@@ -820,4 +834,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows uses another encoding for pipes, and page titles or paths can hold any character.
+    for stream in (sys.stdin, sys.stdout):
+        stream.reconfigure(encoding="utf-8")
     sys.exit(main())
