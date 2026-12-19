@@ -158,6 +158,8 @@ ignore = [
 "scripts/refresh_openspec_skills.py" = ["T201", "S603", "S607"]
 # The QA manifests shell out to git and print their report.
 "plugins/**/scripts/*.py" = ["T201", "S603", "S607"]
+# The demo projects that the skill evals run on hold tests of their own.
+"plugins/**/evals/files/**/tests/*.py" = ["S101"]
 
 [tool.rumdl]
 flavor = "mkdocs"

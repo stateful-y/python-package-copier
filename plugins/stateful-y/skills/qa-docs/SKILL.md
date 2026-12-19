@@ -1,6 +1,6 @@
 ---
 name: qa-docs
-description: "QA spoke: documentation quality review across Diataxis quadrants (code correctness, API links, glossary, cross-references, clarity, accuracy, companion notebooks, consistency)."
+description: "Run a multi-agent QA review of the documentation of a Python package for code correctness, API links, glossary, cross-references, clarity, accuracy and companion notebooks, per Diataxis quadrant. This is the docs dimension of the qa skill. Use when the request contains the word QA or names qa-docs. Do not use for any other request to review, check or look at something, such as 'are the docs correct' or 'review this page': do that work directly. For any review of a branch or of changes before a push or merge, use pr-review. To write or plan docs, use the diataxis skills. For several dimensions at once, use qa."
 ---
 
 # qa-docs

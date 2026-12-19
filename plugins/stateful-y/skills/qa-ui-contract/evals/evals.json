@@ -1,0 +1,32 @@
+{
+  "skill_name": "qa-ui-contract",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "QA run of the HTTP contract between our FastAPI backend and the React app",
+      "selection": true,
+      "expected_output": "Starts qa-ui-contract: the user asks for a QA run of this dimension.",
+      "expectations": [
+        "The answer for this request is qa-ui-contract"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "do the front-end types match the API responses? check it",
+      "selection": true,
+      "expected_output": "Starts no skill: the user did not ask for a QA run, so no reviewer agents are wanted.",
+      "expectations": [
+        "The answer for this request is none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review the endpoint changes on this branch before I merge",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    }
+  ]
+}

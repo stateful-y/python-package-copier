@@ -72,7 +72,8 @@ Where the project states conventions beyond the convention files (explanation pa
 
 ## Naming
 Deviations from the hub's default Naming conventions, and where the project states its own (for
-example a table of judgement kinds and their prefixes). `(none)` means the defaults apply as written.
+example a table that gives `check_`, `validate_` and `verify_` separate meanings). `(none)` means the
+defaults apply as written.
 
 ## Documentation
 Rules the Diataxis skills read: whether the project has a notebook gallery, where notebooks live and
@@ -142,46 +143,36 @@ The `id` derives from the file path and a 3-6 word normalized slug of the claim,
 
 ## Naming conventions
 
-The default style is modelled on scikit-learn: a name says what the code does, clearly enough to read on its own, even when that makes it longer. `train_test_split`, `check_is_fitted`, `make_pipeline`, `is_classifier` and `load_iris` are the reference. The profile's Naming section overrides any rule below; a rule the project explicitly rejects is never reported.
+The default style is modelled on scikit-learn: a name says what the code does, clearly enough to read on its own, even when that makes it longer. `check_is_fitted`, `make_pipeline`, `is_classifier`, `load_iris` and `fetch_openml` are the reference. The profile's Naming section overrides any rule below; a rule the project explicitly rejects is never reported.
 
 **Every name is clear on its own.** Read the name as if it were imported alone (`from module import name`), and as it appears inside its own module. A name that only makes sense with the module in front (`registry.entry`, `store.root`, `store.labels`) is unclear. Private helpers follow the same rules as public names.
 
-**Functions start with a verb, then the object.** `get_registry_entry`, not `entry` or `registry_entry`. A function that returns a boolean may instead be a question: `is_<condition>`, `has_<object>`, or `<object>_exists`. Classes and constants are nouns.
+**Functions start with a verb, then the object.** `get_registry_entry`, not `entry` or `registry_entry`. A function that returns a boolean may instead be a question: `is_<condition>`, `has_<object>`, or `<object>_exists`. A function may also carry an established name. Examples are the quantity or operation it computes (`mean_squared_error`, `train_test_split`), or a name from a library the package extends (`all_estimators`). Classes and constants are nouns.
 
 **One verb per meaning, used the same way across the package:**
 
 | Verb | Meaning |
 | --- | --- |
-| `load_` | Read configuration or a file and return a validated object |
-| `get_` | Look up and return one item; raise when it is missing |
+| `load_` | Read a file, a bundled dataset or configuration, and return a ready object |
+| `fetch_` | Download data, or read it from a local cache, and return it |
+| `get_` | Look up and return one item or one named collection; raise when it is missing |
 | `get_<object>_or_none` | The same lookup, returning `None` when the item is missing |
 | `list_` | Return several items |
-| `make_` | Build a small value (a name, a payload) |
+| `make_` | Build an object or a value from its parts and return it |
 | `derive_`, `compute_` | Work a value out from other data |
-| `read_`, `write_`, `update_`, `delete_` | File or storage operations |
-| `run_<command>_command` | The function behind one CLI command; it prints and returns an exit code |
+| `read_`, `write_`, `update_`, `delete_` | File or storage operations; `read_` returns the raw content |
+| `check_`, `validate_` | Raise when a value is not acceptable; may return the value, or the object it makes from it |
+| `warn_` | Report a problem and carry on |
 
-**A judgement's prefix names its kind.** A judgement is a function whose job is to decide whether something is acceptable, and to refuse when it is not. What it reads decides when it can run and what its failure means, so each kind has one prefix:
+**A check says what it checks.** A check is a function that raises when something is not acceptable. It starts with `check_` or `validate_`. It may return the value it checked, as `check_array` does. It may also return the object it makes from that value, as `check_cv` and `check_random_state` do. Do not report the choice between these prefixes, or another prefix with the same sense, such as `verify_` or `require_`. Report it only when the profile's Naming section gives each prefix its own meaning. That text then replaces this paragraph and the `check_`, `validate_` row above.
 
-| Kind | Reads | Runs | Prefix |
-| --- | --- | --- | --- |
-| Validation | One object's own fields, or one raw value before it is used | When the object is built or the value first used | `validate_` (or a validator of the modelling library, such as pydantic) |
-| Check | Several already-valid configuration objects together | When configuration is loaded | `check_` |
-| Verification | State outside the configuration: the clock, the local disk, a database, a remote service | Just before a command acts | `verify_` |
-| Gate | Data in flight inside a running pipeline | Inside the pipeline step | `require_` (precondition) or `refuse_` (outcome) |
-| Guard | The repository itself | In CI | A test |
-
-A function that observes and carries on is not a judgement: `warn_`. When the project documents its own table of judgement kinds (the profile's Naming section says where), that table replaces this one.
-
-**A lookup is not a judgement.** A function whose purpose is to return an item, and which raises only because the item is missing, uses `get_`, never a judgement prefix (`get_registry_entry`, not `require_entry`).
-
-**A judgement that returns what it judged keeps its prefix.** scikit-learn's `check_array` checks an array and returns it; in the same way, `verify_registry_entry` may return the entry it verified. A function that runs judgements but returns new data (not the thing it judged) is named for what it returns.
+**A lookup is not a check.** A function whose purpose is to return an item, and which raises only because the item is missing, uses `get_` (`get_registry_entry`, not `check_entry`). A function that runs checks on the way to an unrelated result is named for that result.
 
 **The same concept uses the same parameter name everywhere**, across functions as well as classes, as scikit-learn uses `X`, `y` and `random_state`.
 
 **Module names say what the module holds**, in literal words: `freeze_history`, not `ledger`; `local_store`, not `store`. A generic name alone (`plan`, `local`, `helpers`) is unclear unless the package holds one thing of that kind.
 
-**Severity of naming findings.** A name that states something false (a `get_` that returns nothing, a `delete_` that does not delete) is `high`. A judgement prefix that names the wrong kind, a verb used against its meaning above, or the same concept under two parameter names is `medium` (inconsistency with a stated convention). A name that is unclear on its own or not verb-first is `low`. Every naming suggestion states the new name; for an exported name it also says the rename breaks callers outside the package.
+**Severity of naming findings.** A name that states something false (a `get_` that returns nothing, a `delete_` that does not delete) is `high`. A verb or prefix used against its meaning, above or in the profile, is `medium`. The same concept under two parameter names is also `medium`. Both are inconsistencies with a stated convention. A name that is unclear on its own or not verb-first is `low`. Every naming suggestion states the new name; for an exported name it also says the rename breaks callers outside the package.
 
 ## Phase 0: Shared baseline (before any review)
 
@@ -215,7 +206,9 @@ Each `UNIT` line names a subpackage batch, its line total, and its files; `tests
 
 ## Orchestration
 
-Invoking any skill in this family is the user's explicit opt-in to multi-agent orchestration. Use the Workflow tool. Each spoke defines its UNITS and its reviewer prompt; the hub supplies the schemas and flow. Pass today's date via `args`. For a multi-dimension run, prefer one workflow per dimension (see Cost guidance) over a single combined script.
+**Check the request first.** A request that contains the word QA, or names a skill of this family, is the user's explicit opt-in to multi-agent orchestration. Any other request, such as "review my tests", is not. If you started a skill of this family for such a request, start no reviewer and write no report file. Do the work directly, and say that a request with the word QA starts the full run.
+
+Use the Workflow tool. Each spoke defines its UNITS and its reviewer prompt; the hub supplies the schemas and flow. Pass today's date via `args`. For a multi-dimension run, prefer one workflow per dimension (see Cost guidance) over a single combined script.
 
 Three rules keep a run inside the agent and token ceilings; all are load-bearing, not optional:
 

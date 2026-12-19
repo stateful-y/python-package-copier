@@ -1,6 +1,6 @@
 ---
 name: qa-surface
-description: "QA spoke: public surface review (exports vs docs, private-by-intent names, overlapping exports, export completeness, deprecation hygiene)."
+description: "Run a multi-agent QA review of the public surface of a Python package: exports against docs, private-by-intent names, overlapping exports, export completeness and deprecations. This is the surface dimension of the qa skill. Use when the request contains the word QA or names qa-surface. Do not use for any other request to review, check or look at something, such as 'what do we export' or 'is the API consistent': do that work directly. For any review of a branch or of changes before a push or merge, use pr-review. For several dimensions at once, use qa."
 ---
 
 # qa-surface

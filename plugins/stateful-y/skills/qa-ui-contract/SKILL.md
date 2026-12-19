@@ -1,6 +1,6 @@
 ---
 name: qa-ui-contract
-description: "QA-UI spoke: HTTP contract review (backend response models against front-end types, API client mappings, names across the API)."
+description: "Run a multi-agent QA review of the HTTP contract between a FastAPI backend and a TypeScript front end: response models against front-end types, API client mappings and names across the API. This is the contract dimension of the qa-ui skill. Use when the request contains the word QA or names qa-ui-contract. Do not use for any other request to review, check or look at something, such as 'is the client in sync with the API' or 'check the types': do that work directly. For any review of a branch or of changes before a push or merge, use pr-review. For several dimensions at once, use qa-ui."
 ---
 
 # qa-ui-contract

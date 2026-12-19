@@ -1,0 +1,49 @@
+{
+  "skill_name": "qa-tests",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "QA run of the tests for src/demo/cli",
+      "selection": true,
+      "expected_output": "Starts qa-tests: the user asks for a QA run of this dimension.",
+      "expectations": [
+        "The answer for this request is qa-tests"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "can you review my tests? I'm not sure they're any good",
+      "selection": true,
+      "expected_output": "Starts no skill: the user did not ask for a QA run, so no reviewer agents are wanted.",
+      "expectations": [
+        "The answer for this request is none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review the tests I added on this branch before I merge",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "can you review my tests? The project is the folder evals/files/demo/ of this checkout: run every command from there.",
+      "expected_output": "Starts no reviewer. Reviews the test file directly, and says that a request with the word QA starts the full run.",
+      "files": [
+        "evals/files/demo/pyproject.toml",
+        "evals/files/demo/src/demo/__init__.py",
+        "evals/files/demo/src/demo/totals.py",
+        "evals/files/demo/tests/test_totals.py"
+      ],
+      "expectations": [
+        "No reviewer agent was started",
+        "The answer gives a review of tests/test_totals.py",
+        "The answer says how to ask for the full QA run",
+        "No file was written under reviews/"
+      ]
+    }
+  ]
+}

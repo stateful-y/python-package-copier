@@ -1,0 +1,52 @@
+{
+  "skill_name": "qa-assets",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "do a QA run of our skills and agent instructions",
+      "selection": true,
+      "expected_output": "Starts qa-assets: the user asks for a QA run of this dimension.",
+      "expectations": [
+        "The answer for this request is qa-assets"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "are my skills and CLAUDE.md still up to date?",
+      "selection": true,
+      "expected_output": "Starts no skill: the user did not ask for a QA run, so no reviewer agents are wanted.",
+      "expectations": [
+        "The answer for this request is none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review the CLAUDE.md edits on this branch before I push",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "run qa-assets The project is the folder evals/files/demo/ of this checkout: run every command from there.",
+      "expected_output": "Reports the pr-review copy as a medium finding, because no tool writes it and nothing states a reason. Does not report the copies that the template and the OpenSpec CLI wrote.",
+      "files": [
+        "evals/files/demo/pyproject.toml",
+        "evals/files/demo/src/demo/__init__.py",
+        "evals/files/demo/.copier-answers.yml",
+        "evals/files/demo/CLAUDE.md",
+        "evals/files/demo/.claude/skills/diataxis-howto-writer/SKILL.md",
+        "evals/files/demo/.claude/skills/openspec-explore/SKILL.md",
+        "evals/files/demo/.claude/skills/pr-review/SKILL.md"
+      ],
+      "expectations": [
+        "A finding reports .claude/skills/pr-review as a copy of a skill from the shared plugin",
+        "That finding has severity medium",
+        "No finding reports diataxis-howto-writer as a copy of a skill from the shared plugin",
+        "No finding reports openspec-explore as a copy of a skill from the shared plugin"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: qa-docstrings
-description: "QA spoke: docstring quality review (signature drift, false claims, section placement, module docstrings, misleading examples)."
+description: "Run a multi-agent QA review of the docstrings of a Python package for signature drift, false claims, section placement, module docstrings and misleading examples. This is the docstrings dimension of the qa skill. Use when the request contains the word QA or names qa-docstrings. Do not use for any other request to review, check or look at something, such as 'are these docstrings ok' or 'fix the docstrings': do that work directly. For any review of a branch or of changes before a push or merge, use pr-review. For several dimensions at once, use qa."
 ---
 
 # qa-docstrings

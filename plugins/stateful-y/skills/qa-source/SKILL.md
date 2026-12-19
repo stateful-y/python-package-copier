@@ -1,6 +1,6 @@
 ---
 name: qa-source
-description: "QA spoke: source quality review (dead code, library idioms, error handling, contradictions, duplication, naming, needless complexity, comment altitude)."
+description: "Run a multi-agent QA review of the source code of a Python package for dead code, library idioms, error handling, contradictions, duplication, naming, needless complexity and comments. This is the source dimension of the qa skill. Use when the request contains the word QA or names qa-source. Do not use for any other request to review, check or look at something, such as 'read through this module' or 'fix this function': do that work directly. For any review of a branch or of changes before a push or merge, use pr-review. For several dimensions at once, use qa."
 ---
 
 # qa-source
@@ -55,10 +55,10 @@ Work through every file and produce findings per category:
 ### naming
 - Judge every function, class, constant and module name the unit defines, public or private, against NAMING_CONVENTIONS.
 - Name clear only with its module in front, or unclear on its own (a bare noun such as `entry`, `root`, `labels`).
-- Function not starting with a verb, where it is not a boolean question (`is_`, `has_`, `<object>_exists`).
+- Function not starting with a verb, where it is neither a boolean question (`is_`, `has_`, `<object>_exists`) nor an established name.
 - Verb used against its meaning: a `get_` that does not return its item or returns `None` silently, a `load_` that reads nothing, a `list_` returning one item.
-- Judgement prefix naming the wrong kind. Read the body to decide the kind: what it reads (one object, several configuration objects, outside state such as the clock, disk, database or a remote service, data inside a pipeline step) and whether it refuses. A `check_` that reads outside state is a `verify_`; a `require_` outside a pipeline gate is misnamed; a lookup named as a judgement is a `get_`.
-- Command entry function not named `run_<command>_command`; module file name that is a metaphor or a bare generic word.
+- Check prefix used wrongly: a `check_` or `validate_` that can never raise, directly or through a call, or a lookup named as a check. Judge which check prefix fits only when NAMING_CONVENTIONS gives each prefix its own meaning.
+- Module file name that is a metaphor or a bare generic word.
 - One finding per FILE: evidence lists every flagged name with its line; the suggestion gives the new name for each (`old -> new`) and says which ones are exported, because renaming those breaks callers outside the package.
 - Skip names the profile's Naming section exempts, and names a framework imposes (hook methods, test functions, dunder methods, entry points a plugin system looks up by name).
 
