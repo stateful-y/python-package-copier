@@ -71,6 +71,18 @@ def is_generated(skill):
     return bool(match and _GENERATED_BY.search(match.group(1)))
 
 
+def refuse_to_replace_hand_written_skills(plugin_skills, names):
+    """Raise when the CLI writes a skill whose name a hand-written plugin skill already has."""
+    taken = [
+        name
+        for name in names
+        if (plugin_skills / name).exists()
+        and not ((plugin_skills / name / "SKILL.md").is_file() and is_generated(plugin_skills / name))
+    ]
+    if taken:
+        raise ValueError(f"These skills are written by hand, so nothing is changed: {', '.join(taken)}.")
+
+
 def remove_stale_skills(plugin_skills, names):
     """Remove each generated plugin skill whose name the CLI no longer writes."""
     if not names:
@@ -87,17 +99,24 @@ def generate_skills(folder):
     project.mkdir()
     config = {"profile": "custom", "workflows": WORKFLOWS}
     (home / ".config" / "openspec" / "config.json").write_text(json.dumps(config), encoding="utf-8", newline="\n")
+    # A config folder set for an agent points at the real one, whatever HOME says.
+    inherited = {key: value for key, value in os.environ.items() if key not in {"CLAUDE_CONFIG_DIR", "CODEX_HOME"}}
     env = {
-        **os.environ,
+        **inherited,
         "HOME": str(home),
         "XDG_CONFIG_HOME": str(home / ".config"),
         "XDG_DATA_HOME": str(home / ".local" / "share"),
         "OPENSPEC_TELEMETRY": "0",
     }
 
+    # On Windows the CLI is a .cmd file, which starts only from its full path.
+    cli = shutil.which("openspec")
+    if cli is None:
+        raise FileNotFoundError("The openspec CLI is not on PATH.")
+
     def run(*args):
         return subprocess.run(
-            ["openspec", *args],
+            [cli, *args],
             cwd=project,
             env=env,
             stdin=subprocess.DEVNULL,
@@ -116,6 +135,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         version, generated = generate_skills(Path(folder))
         names = sorted(path.parent.name for path in generated.glob("*/SKILL.md"))
+        refuse_to_replace_hand_written_skills(PLUGIN_SKILLS, names)
         remove_stale_skills(PLUGIN_SKILLS, names)
         for name in names:
             target = PLUGIN_SKILLS / name

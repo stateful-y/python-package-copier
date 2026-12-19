@@ -26,29 +26,13 @@ with the version on `main`.
 A change to wording or layout only, with no change to a step, a mode, the description or the
 report, needs no eval file.
 
-### 3. Try it in a project
-
-From an unrelated project, load your checkout, and run the skill:
-
-```console
-claude --plugin-dir <checkout>/plugins/stateful-y
-```
-
-In Codex, push your branch, add it as a marketplace, and run the skill in a new session:
-
-```console
-git push -u origin <branch>
-codex plugin marketplace add stateful-y/python-package-copier --ref <branch>
-codex plugin add stateful-y@stateful-y
-```
-
-### 4. Run the tests
+### 3. Run the tests
 
 ```console
 uv run --group tests pytest tests/test_agent_skills_plugin.py
 ```
 
-### 5. Do a real local install
+### 4. Do a real local install
 
 `claude plugin validate` passes on a broken plugin in this layout, so it proves nothing here.
 Install from your checkout instead, with an empty config folder so that your settings do not
@@ -63,6 +47,22 @@ unset CLAUDE_CONFIG_DIR
 ```
 
 Confirm that the inventory lists every skill.
+
+### 5. Try it in a project
+
+From an unrelated project, load your checkout, and run the skill:
+
+```console
+claude --plugin-dir <checkout>/plugins/stateful-y
+```
+
+In Codex, push your branch, add it as a marketplace, and run the skill in a new session:
+
+```console
+git push -u origin <branch>
+codex plugin marketplace add stateful-y/python-package-copier --ref <branch>
+codex plugin add stateful-y@stateful-y
+```
 
 ### 6. Open a pull request
 

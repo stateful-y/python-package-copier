@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -259,10 +260,16 @@ def referenced_in_text(p: str, blob: str) -> bool:
 # --------------------------------------------------------------------------- #
 # openspec CLI wrappers
 # --------------------------------------------------------------------------- #
+def run_openspec(root: Path, *args: str) -> subprocess.CompletedProcess:
+    # On Windows the CLI is a .cmd file, which starts only from its full path.
+    cli = shutil.which("openspec")
+    if cli is None:
+        raise ManifestError("the openspec CLI is not on PATH; install it with: npm install -g @fission-ai/openspec")
+    return subprocess.run([cli, *args], cwd=root, capture_output=True, text=True, encoding="utf-8", check=False)
+
+
 def openspec_json(root: Path, args: list[str]) -> dict:
-    proc = subprocess.run(
-        ["openspec", *args, "--json"], cwd=root, capture_output=True, text=True, encoding="utf-8", check=False
-    )
+    proc = run_openspec(root, *args, "--json")
     if proc.returncode != 0:
         raise ManifestError(f"openspec {' '.join(args)} failed: {proc.stderr.strip() or proc.stdout.strip()}")
     try:
@@ -272,14 +279,7 @@ def openspec_json(root: Path, args: list[str]) -> dict:
 
 
 def validate(root: Path, name: str) -> dict:
-    proc = subprocess.run(
-        ["openspec", "validate", name, "--strict", "--json"],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
+    proc = run_openspec(root, "validate", name, "--strict", "--json")
     try:
         data = json.loads(proc.stdout)
         item = (data.get("items") or [{}])[0]
@@ -334,15 +334,16 @@ def check_traceability(root: Path, name: str) -> dict:
 
     findings: list[dict] = []
 
-    # capability <-> delta dir (deterministic, firm)
-    for cap in sorted(proposal_caps - delta_dirs):
+    # capability <-> delta dir (deterministic, firm). A folder with no spec.md is no delta.
+    with_spec = {cap for cap in delta_dirs if (cdir / "specs" / cap / "spec.md").is_file()}
+    for cap in sorted(proposal_caps - with_spec):
         findings.append(
             finding(
                 "traceability",
                 "high",
                 f"openspec/changes/{name}/proposal.md",
                 f"Capability '{cap}' is named in the proposal but has no specs/{cap}/spec.md delta.",
-                f"Capabilities section lists '{cap}'; specs/ dirs: {sorted(delta_dirs) or 'none'}",
+                f"Capabilities section lists '{cap}'; specs/ dirs with a spec.md: {sorted(with_spec) or 'none'}",
                 f"Add specs/{cap}/spec.md or remove '{cap}' from Capabilities.",
                 f"capability-{cap}-no-delta",
             )
@@ -463,7 +464,8 @@ def check_modified(root: Path, name: str) -> dict:
         }
 
     for cap_dir in sorted(specs_dir.glob("*")):
-        if not cap_dir.is_dir():
+        # check_traceability reports a folder that has no spec.md.
+        if not (cap_dir / "spec.md").is_file():
             continue
         cap = cap_dir.name
         delta_md = read(cap_dir / "spec.md")

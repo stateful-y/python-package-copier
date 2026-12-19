@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).parent.parent
 PLUGIN = ROOT / "plugins" / "stateful-y"
@@ -27,6 +28,8 @@ _REVIEW_SPEC.loader.exec_module(REVIEW_MANIFEST)
 # Paths into one person's machine or the old home of a skill. `.claude/commands` alone
 # stays allowed, because the QA family audits that folder in each project.
 BANNED_TEXT = ["~/.claude", "${CLAUDE", ".claude/commands/qa", "/home/", "$HOME", "~/.agents", "/opsx:"]
+# A macOS home folder, or a Windows path, with its backslash escaped (as in JSON) or not.
+BANNED_PATTERN = re.compile(r"/Users/|(?<![A-Za-z])[A-Za-z]:\\{1,2}[A-Za-z]{2}")
 # Rules for one repository belong in its project profile. python-package-copier is not
 # listed, because `write-shared-skill` has to name the repository that holds the plugin and
 # `qa-assets` has to name the template that writes skill copies.
@@ -45,7 +48,8 @@ def _frontmatter(skill):
     text = (skill / "SKILL.md").read_text(encoding="utf-8")
     match = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
     assert match, f"{skill.name} has no frontmatter"
-    return dict(line.split(": ", 1) for line in match.group(1).splitlines() if ": " in line)
+    # Invalid YAML raises here, as it does in an agent that then drops the skill.
+    return yaml.safe_load(match.group(1))
 
 
 def _skill_ids():
@@ -78,10 +82,15 @@ def test_no_version_pins_the_plugin():
 def test_skill_name_matches_its_folder_and_it_has_a_description(skill):
     frontmatter = _frontmatter(skill)
     assert frontmatter["name"] == skill.name
-    assert frontmatter["description"].strip()
-    # An unquoted ": " makes the frontmatter invalid YAML, and a strict parser drops the skill.
-    description = frontmatter["description"].strip()
-    assert ": " not in description or description[0] in "\"'"
+    assert isinstance(frontmatter["description"], str) and frontmatter["description"].strip()
+
+
+@pytest.mark.parametrize("line", ['description: "unterminated', "description: Use it: now", "description: >x"])
+def test_invalid_frontmatter_fails(tmp_path, line):
+    skill = _write_skill(tmp_path / "skill", f"---\nname: skill\n{line}\n---\n")
+
+    with pytest.raises(yaml.YAMLError):
+        _frontmatter(skill)
 
 
 @pytest.mark.parametrize("skill", SKILLS, ids=_skill_ids())
@@ -99,7 +108,23 @@ PLUGIN_FILES = sorted(p for p in PLUGIN.rglob("*") if p.is_file() and "__pycache
 @pytest.mark.parametrize("path", PLUGIN_FILES, ids=lambda p: p.name)
 def test_no_plugin_file_names_a_machine_path(path):
     text = path.read_text(encoding="utf-8")
-    assert [banned for banned in BANNED_TEXT if banned in text] == []
+    assert [banned for banned in BANNED_TEXT if banned in text] + BANNED_PATTERN.findall(text) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "banned"),
+    [
+        ("/Users/ana/x.py", True),
+        (r"C:\Users\ana", True),
+        (r"C:\\Users\\ana", True),
+        (r"c:\Users\ana", True),
+        (r"print('FOO:\n')", False),
+        (r"print('x:\n')", False),
+        ("GET /users/1", False),
+    ],
+)
+def test_the_machine_path_pattern(text, banned):
+    assert bool(BANNED_PATTERN.search(text)) is banned
 
 
 @pytest.mark.parametrize("skill", SKILLS, ids=_skill_ids())
@@ -185,7 +210,7 @@ def test_every_notice_names_a_license_file_that_ships_with_the_plugin():
 
 def test_the_openspec_skills_come_from_one_cli_version():
     assert len(GENERATED_SKILLS) == 13
-    assert len({_frontmatter(skill)["  generatedBy"] for skill in GENERATED_SKILLS}) == 1
+    assert len({_frontmatter(skill)["metadata"]["generatedBy"] for skill in GENERATED_SKILLS}) == 1
     assert all((skill / "NOTICE.md").is_file() for skill in GENERATED_SKILLS)
 
 
@@ -262,6 +287,79 @@ def test_the_refresh_removes_nothing_when_the_cli_writes_no_skill(tmp_path):
         REFRESH.remove_stale_skills(tmp_path, [])
 
     assert skill.is_dir()
+
+
+GENERATED_TEXT = '---\nname: x\nmetadata:\n  generatedBy: "1.0.0"\n---\n'
+
+
+def _refresh_into(tmp_path, monkeypatch, cli_skills):
+    """Run the refresh on a plugin folder in tmp_path, with a stand-in for the CLI's output."""
+    plugin = tmp_path / "plugin"
+    plugin.mkdir(exist_ok=True)
+
+    def generate(folder):
+        for name in cli_skills:
+            skill = _write_skill(folder / "out" / name, f"---\nname: {name}\n---\nThen run /openspec-explore.\n")
+            (skill / "references").mkdir()
+            (skill / "references" / "more.md").write_text("See /openspec-explore.\n", encoding="utf-8")
+        return "9.9.9", folder / "out"
+
+    monkeypatch.setattr(REFRESH, "PLUGIN_SKILLS", plugin)
+    monkeypatch.setattr(REFRESH, "generate_skills", generate)
+    REFRESH.main()
+    return plugin
+
+
+def test_the_refresh_writes_each_skill_whole(tmp_path, monkeypatch):
+    old = _write_skill(tmp_path / "plugin" / "openspec-explore", GENERATED_TEXT)
+    (old / "left-over.md").write_text("old\n", encoding="utf-8")
+
+    plugin = _refresh_into(tmp_path, monkeypatch, ["openspec-explore"])
+
+    skill = plugin / "openspec-explore"
+    assert _frontmatter(skill) == {"name": "openspec-explore", "metadata": {"generatedBy": "9.9.9"}}
+    assert (skill / "SKILL.md").read_text(encoding="utf-8").endswith("Then run openspec-explore.\n")
+    assert (skill / "references" / "more.md").read_text(encoding="utf-8") == "See openspec-explore.\n"
+    assert "version\n`9.9.9`" in (skill / "NOTICE.md").read_text(encoding="utf-8")
+    assert not (skill / "left-over.md").exists()
+
+
+def test_the_refresh_keeps_a_hand_written_skill_with_the_same_name(tmp_path, monkeypatch):
+    stale = _write_skill(tmp_path / "plugin" / "openspec-stale", GENERATED_TEXT)
+    mine = _write_skill(tmp_path / "plugin" / "openspec-new", "---\nname: openspec-new\n---\nMine.\n")
+
+    with pytest.raises(ValueError, match="written by hand.*openspec-new"):
+        _refresh_into(tmp_path, monkeypatch, ["openspec-explore", "openspec-new"])
+
+    assert (mine / "SKILL.md").read_text(encoding="utf-8").endswith("Mine.\n")
+    assert stale.is_dir() and not (tmp_path / "plugin" / "openspec-explore").exists()
+
+
+def test_the_refresh_runs_the_cli_away_from_the_real_config(tmp_path, monkeypatch):
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append((command, kwargs["env"]))
+        return subprocess.CompletedProcess(command, 0, stdout="9.9.9\n")
+
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", "real")
+    monkeypatch.setenv("CODEX_HOME", "real")
+    monkeypatch.setattr(REFRESH.shutil, "which", lambda name: f"full/path/{name}")
+    monkeypatch.setattr(REFRESH.subprocess, "run", run)
+
+    version, _ = REFRESH.generate_skills(tmp_path)
+
+    assert version == "9.9.9"
+    assert all(command[0] == "full/path/openspec" for command, _ in calls)
+    assert calls[1][0][1:4] == ["init", "--scope", "project"]
+    assert all("real" not in env.values() and env["HOME"] == str(tmp_path / "home") for _, env in calls)
+
+
+def test_the_refresh_says_when_the_cli_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(REFRESH.shutil, "which", lambda name: None)
+
+    with pytest.raises(FileNotFoundError, match="openspec CLI is not on PATH"):
+        REFRESH.generate_skills(tmp_path)
 
 
 def test_the_qa_manifest_lists_plugin_and_codex_skills(tmp_path):
@@ -366,6 +464,141 @@ def test_a_path_with_no_test_fails(tmp_path):
 
     assert result.returncode == 1
     assert "no test file is paired with src/demo/cli" in result.stderr
+
+
+FLAT_PROJECT = [
+    "src/demo/__init__.py",
+    "src/demo/io.py",
+    "src/demo/cli/__init__.py",
+    "src/demo/cli/parser.py",
+    "src/demo/report/__init__.py",
+    "tests/test_cli.py",
+    "tests/test_parser.py",
+    "tests/test_report.py",
+    "tests/test_io.py",
+]
+
+
+def _changed_test_files(root, *changed):
+    (root / "changed.txt").write_text("\n".join(changed) + "\n", encoding="utf-8")
+    result = _run_test_units(root, "--changed", "changed.txt")
+    assert result.returncode == 0, result.stderr
+    units = [line for line in result.stdout.splitlines() if line.startswith("UNIT")]
+    return [name for unit in units for name in unit.split("files=")[1].split(", ")]
+
+
+def test_a_changed_subpackage_selects_its_tests_in_a_flat_folder(tmp_path):
+    _write_project(tmp_path, FLAT_PROJECT)
+
+    assert _changed_test_files(tmp_path, "src/demo/cli/parser.py") == ["tests/test_cli.py", "tests/test_parser.py"]
+
+
+def test_changes_in_the_root_and_a_subpackage_select_each_test_once(tmp_path):
+    _write_project(tmp_path, FLAT_PROJECT)
+
+    files = _changed_test_files(tmp_path, "src/demo/io.py", "src/demo/cli/parser.py")
+
+    assert sorted(files) == sorted(name for name in FLAT_PROJECT if name.startswith("tests/"))
+
+
+def test_a_change_outside_the_package_selects_no_test(tmp_path):
+    _write_project(tmp_path, FLAT_PROJECT)
+
+    assert _changed_test_files(tmp_path, "README.md", "src/demo/cli/notes.md") == []
+
+
+def _run_manifest(script, root, *args, **kwargs):
+    return subprocess.run(
+        [sys.executable, str(script), *args],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+        **kwargs,
+    )
+
+
+def test_the_profile_works_without_a_package(tmp_path):
+    (tmp_path / "CLAUDE.md").write_text("# Rules\n", encoding="utf-8")
+
+    profile = _run_manifest(MANIFEST, tmp_path, "profile")
+    units = _run_manifest(MANIFEST, tmp_path, "units", "source")
+
+    assert profile.returncode == 0, profile.stderr
+    assert "PACKAGE\tnone" in profile.stdout and "CLAUDE.md=yes" in profile.stdout
+    assert "pass --package or --source-root" in profile.stdout
+    assert units.returncode == 1 and "no Python package found" in units.stderr
+
+
+def test_the_profile_still_fails_when_it_cannot_choose_a_package(tmp_path):
+    _write_project(tmp_path, ["src/one/__init__.py", "src/two/__init__.py"])
+
+    result = _run_manifest(MANIFEST, tmp_path, "profile")
+
+    assert result.returncode == 1 and "candidates: one, two" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("title", "quadrant"),
+    [
+        ("Tutorials", "Tutorials"),
+        ("Getting Started", "Tutorials"),
+        ("Learn", "Tutorials"),
+        ("1. Learn", "Tutorials"),
+        ("01-learn", "Tutorials"),
+        ("how-to", "How-to Guides"),
+        ("howtoguides", "How-to Guides"),
+        ("userguide", "How-to Guides"),
+        ("User Guide", "How-to Guides"),
+        ("Core concepts", "Explanation"),
+        ("API Reference", "Reference"),
+        ("api", "Reference"),
+        ("apidocs", "Reference"),
+        ("Capital costs", None),
+        ("Rapid response", None),
+        ("Designers", None),
+        ("Use scikit-learn", None),
+    ],
+)
+def test_a_quadrant_matches_whole_words(title, quadrant):
+    spec = importlib.util.spec_from_file_location("qa_manifest", MANIFEST)
+    manifest = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(manifest)
+
+    assert manifest.classify(title, None) == quadrant
+
+
+def _write_change(root):
+    change = root / "openspec" / "changes" / "add-x"
+    (change / "specs" / "empty").mkdir(parents=True)
+    (change / "proposal.md").write_text(
+        "## What Changes\n\n- Add x.\n\n## Capabilities\n\n### New Capabilities\n\n- `empty`: x.\n", encoding="utf-8"
+    )
+    (change / "tasks.md").write_text("- [x] 1.1 Add x\n", encoding="utf-8")
+
+
+def test_a_delta_folder_without_a_spec_is_a_finding(tmp_path):
+    _write_change(tmp_path)
+
+    assert REVIEW_MANIFEST.check_modified(tmp_path, "add-x")["findings"] == []
+    findings = REVIEW_MANIFEST.check_traceability(tmp_path, "add-x")["findings"]
+    assert [(f["severity"], f["id"].rsplit(":", 1)[1]) for f in findings if "empty" in f["claim"]] == [
+        ("high", "capability-empty-no-delta")
+    ]
+
+
+def test_the_change_review_says_when_the_openspec_cli_is_missing(tmp_path):
+    _write_change(tmp_path)
+    script = PLUGIN / "skills" / "opsx-review" / "scripts" / "review_manifest.py"
+    env = {**os.environ, "PATH": str(tmp_path)}
+
+    everything = _run_manifest(script, tmp_path, "all", "add-x", env=env)
+    lifecycle = _run_manifest(script, tmp_path, "lifecycle", "add-x", env=env)
+
+    assert everything.returncode == 1
+    assert everything.stderr.startswith("ERROR: the openspec CLI is not on PATH")
+    assert json.loads(lifecycle.stdout)["mode"] == "archive-time"
 
 
 @pytest.mark.parametrize(
