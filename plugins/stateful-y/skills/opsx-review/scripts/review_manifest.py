@@ -572,6 +572,25 @@ def check_modified(root: Path, name: str) -> dict:
     return {"findings": findings, "review_pairs": review_pairs}
 
 
+_INTRODUCING_WORD = re.compile(
+    r"\b(new|newly|creat(?:e|es|ed|ing)|add(?:s|ed|ing)?|author(?:s|ed|ing)?|writ(?:e|es|ing|ten)|wrote)\b", re.I
+)
+
+
+def introduced_paths(text: str) -> set[str]:
+    """Paths on a line whose prose says the change creates them.
+
+    Only whole words count, so "address" and "additional" do not. Paths and code spans are
+    removed first, so a word inside a file name or a change name does not count either.
+    """
+    out: set[str] = set()
+    for line in text.splitlines():
+        prose = PATH_RE.sub(" ", re.sub(r"`[^`]*`", " ", line))
+        if _INTRODUCING_WORD.search(prose):
+            out |= extract_paths(line)
+    return out
+
+
 def check_grounding(root: Path, name: str) -> dict:
     cdir = change_dir(root, name)
     findings: list[dict] = []
@@ -581,11 +600,7 @@ def check_grounding(root: Path, name: str) -> dict:
             text += "\n" + read(cdir / fn)
 
     referenced = extract_paths(text)
-    # paths the change introduces: create/add/author/write verbs near the path, or Impact "New"
-    introduced: set[str] = set()
-    for line in text.splitlines():
-        if re.search(r"\b(new|creat|add|author|writ)\w*\b", line, re.I):
-            introduced |= extract_paths(line)
+    introduced = introduced_paths(text)
 
     unresolved = []
     for p in sorted(referenced):

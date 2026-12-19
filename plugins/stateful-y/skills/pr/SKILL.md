@@ -72,11 +72,18 @@ Branch naming: `<type>/<kebab-case-description>` derived from analyzing the diff
 ```bash
 # Check if there are uncommitted changes
 git status --porcelain
+# Check if the project tracks review reports
+git ls-files reviews/
 ```
 
-If there are staged or unstaged changes, take the folder this skill was loaded from, make it an absolute path, read `../git-commit/SKILL.md` from it, and follow its workflow to commit all of them. The request to open a PR is the instruction to push.
+If there are staged or unstaged changes, take the folder this skill was loaded from, make it an absolute path, read `../git-commit/SKILL.md` from it, and follow its workflow to commit all of them, except this review output:
 
-If there are no uncommitted changes, skip this step.
+- **Reports**: when `git ls-files reviews/` prints nothing, leave out untracked files under `reviews/`. The `qa` and `pr-review` skills write their reports there, and a report is committed only in a project that tracks that folder.
+- **Checkpoints**: never commit `reviews/.qa-checkpoint.json` or `reviews/.pr-review-checkpoint.json`. They hold findings that nobody verified.
+
+The request to open a PR is the instruction to push.
+
+If there are no other uncommitted changes, skip this step. If the branch then holds no commit that the default branch lacks, stop and tell the user that there is nothing to open a PR for.
 
 ### 6. Push
 
@@ -102,6 +109,7 @@ After the tool returns, report:
 - Target base branch
 - Title used
 - Draft status (note that it opened as a draft, and how to mark it ready)
+- Review output left out of the commit, if any
 
 ## Title Generation Rules
 

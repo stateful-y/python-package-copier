@@ -328,6 +328,16 @@ def read_changed(arg: str | None) -> set[str] | None:
     return {line.strip() for line in text.splitlines() if line.strip() and not line.startswith(("INCREMENTAL", "FULL"))}
 
 
+def root_tests_of(subpackage: Path, tests: Path) -> list[Path]:
+    """Test files directly under tests/ that are named after a subpackage or one of its modules."""
+    names = {subpackage.name} | {f.stem.lstrip("_") for f in py_files(subpackage) if f.name != "__init__.py"}
+    return [
+        f
+        for f in sorted(tests.glob("test_*.py"))
+        if f.stem.removeprefix("test_") in names or f.stem.startswith(f"test_{subpackage.name}_")
+    ]
+
+
 def cmd_units(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None:
     changed = read_changed(args.changed)
     scope = root / (args.path or src)
@@ -350,7 +360,9 @@ def cmd_units(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
         if args.path:
             for base in (root / src, tests):
                 if scope.resolve().is_relative_to(base.resolve()):
-                    want_sub = subpackage_of(scope.resolve() / "x.py", base.resolve())
+                    # The whole source root or the whole tests folder selects every test file.
+                    if scope.resolve() != base.resolve():
+                        want_sub = subpackage_of(scope.resolve() / "x.py", base.resolve())
                     break
             else:
                 raise ManifestError(f"path filter {args.path} is under neither {src} nor tests/")
@@ -360,6 +372,13 @@ def cmd_units(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
             if want_sub and sub != want_sub:
                 continue
             groups.setdefault(sub, []).append(f)
+        if want_sub and not groups and (root / src / want_sub).is_dir():
+            # A flat tests/ folder has no subfolder for the subpackage, so match by file name.
+            named = root_tests_of(root / src / want_sub, tests)
+            if named:
+                groups[want_sub] = named
+        if args.path and not groups:
+            raise ManifestError(f"no test file is paired with {args.path}; run without --path to list every test unit")
         if changed is not None:
             keep = {}
             for sub, files in groups.items():
@@ -374,7 +393,7 @@ def cmd_units(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
         pair = ""
         if args.kind == "tests":
             pair_dir = src / sub if sub != "(root)" else src
-            pair = f"\tpaired={pair_dir if (root / pair_dir).exists() else 'none'}"
+            pair = f"\tpaired={pair_dir.as_posix() if (root / pair_dir).exists() else 'none'}"
         for i, batch in enumerate(pack(files, root, args.max_lines, args.max_files), 1):
             n += 1
             lines = sum(c for _, c in batch)

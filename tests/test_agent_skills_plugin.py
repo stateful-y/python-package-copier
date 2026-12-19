@@ -279,6 +279,91 @@ def test_the_qa_manifest_reads_and_prints_utf8_under_another_locale(tmp_path):
     assert "Diátaxis → Notes" in result.stdout
 
 
+def _write_project(root, files):
+    for name in ("pyproject.toml", *files):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('[project]\nname = "demo"\n' if name == "pyproject.toml" else "", encoding="utf-8")
+
+
+def _run_test_units(root, *args):
+    return subprocess.run(
+        [sys.executable, str(MANIFEST), "units", "tests", *args],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+
+
+def test_a_path_finds_the_tests_of_a_flat_tests_folder(tmp_path):
+    sources = ["src/demo/__init__.py", "src/demo/cli/__init__.py", "src/demo/cli/_parser.py"]
+    matching = ["tests/test_cli.py", "tests/test_cli_options.py", "tests/test_parser.py"]
+    _write_project(tmp_path, [*sources, *matching, "tests/test_client.py"])
+
+    result = _run_test_units(tmp_path, "--path", "src/demo/cli")
+
+    assert result.returncode == 0, result.stderr
+    assert "paired=src/demo/cli\t" in result.stdout
+    assert result.stdout.splitlines()[0].split("files=")[1].split(", ") == matching
+
+
+def test_a_path_prefers_the_matching_tests_subfolder(tmp_path):
+    sources = ["src/demo/__init__.py", "src/demo/cli/__init__.py"]
+    _write_project(tmp_path, [*sources, "tests/cli/test_run.py", "tests/test_cli.py"])
+
+    result = _run_test_units(tmp_path, "--path", "src/demo/cli")
+
+    assert result.stdout.splitlines()[0].endswith("files=tests/cli/test_run.py")
+
+
+@pytest.mark.parametrize("path", ["src/demo", "tests"])
+def test_a_path_to_a_whole_root_finds_every_test(tmp_path, path):
+    _write_project(tmp_path, ["src/demo/__init__.py", "tests/cli/test_run.py", "tests/test_other.py"])
+
+    result = _run_test_units(tmp_path, "--path", path)
+
+    assert "tests/cli/test_run.py" in result.stdout
+    assert "tests/test_other.py" in result.stdout
+
+
+def test_a_path_with_no_test_fails(tmp_path):
+    _write_project(tmp_path, ["src/demo/__init__.py", "src/demo/cli/__init__.py", "tests/test_other.py"])
+
+    result = _run_test_units(tmp_path, "--path", "src/demo/cli")
+
+    assert result.returncode == 1
+    assert "no test file is paired with src/demo/cli" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "- Address the old layout in src/ghost.py",
+        "- Keep the additional checks of src/ghost.py",
+        "- Authorize the call in src/ghost.py",
+        "- `add-client-retries` changes src/ghost.py",
+        "- Change src/new/add.py",
+    ],
+)
+def test_a_line_that_creates_nothing_introduces_no_path(line):
+    assert REVIEW_MANIFEST.introduced_paths(line) == set()
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "- [ ] 1.1 Add `src/fresh.py`",
+        "- [ ] 1.1 Create src/fresh.py",
+        "- New module: `src/fresh.py`",
+        "- The page is written to src/fresh.py",
+    ],
+)
+def test_a_line_that_creates_a_file_introduces_its_path(line):
+    assert REVIEW_MANIFEST.introduced_paths(line) == {"src/fresh.py"}
+
+
 def test_the_change_review_reads_a_task_s_wrapped_lines():
     tasks_md = (
         "## 1. Docs\n\n"

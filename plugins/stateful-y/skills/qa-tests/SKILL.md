@@ -32,7 +32,7 @@ Every `GAP` line is automatically a finding (category `coverage-gap`, severity m
 python3 $QA units tests [--path <dir>] [--changed -]
 ```
 
-Each `UNIT` line pairs test files from `tests/<subpackage>/` with the source directory named in `paired=`, at most ~5 test files per reviewer.
+Each `UNIT` line pairs test files from `tests/<subpackage>/` with the source directory named in `paired=`, at most ~5 test files per reviewer. When `--path` names a subpackage that has no `tests/<subpackage>/` folder, the unit holds the files in `tests/` named after the subpackage or one of its modules. The command fails when no test file matches.
 
 **Incremental-eligible.** This is a per-file dimension: on an incremental run, pipe the chassis `CHANGED_FILES` into `units --changed -`; a unit is built when one of its test files OR its paired source modules changed. Carry prior-report findings on unchanged pairs forward as KNOWN. Coverage-gap findings from `CHECK_COVERAGE` are computed fresh every run regardless of mode (they are cheap and not file-read-bound).
 
