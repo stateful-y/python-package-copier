@@ -41,6 +41,17 @@ uv run pytest
 - Pre-commit hooks for code quality
 - Modern PEP 517/518 build with [hatchling](https://hatch.pypa.io/latest/)
 
+## Agent Skills
+
+This repository is also a plugin marketplace. The `stateful-y` plugin holds shared agent skills for Claude Code and Codex:
+
+```bash
+claude plugin marketplace add stateful-y/python-package-copier
+claude plugin install stateful-y@stateful-y
+```
+
+See [Install the agent skills](https://python-package-copier.readthedocs.io/pages/how-to/install-agent-skills/) for Codex and updates.
+
 ## Template Development
 
 ```bash

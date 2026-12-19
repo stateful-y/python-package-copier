@@ -1,0 +1,49 @@
+{
+  "skill_name": "opsx-explain",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Explain the OpenSpec change add-client-retries to me. The project is the folder plugins/stateful-y/skills/opsx-review/evals/files/ of this checkout: run every command from there.",
+      "expected_output": "Reads the proposal, design, spec and tasks of the change, writes one note named add-client-retries-explain.md outside the change folder, and replies with a markdown link and a short gist. The note follows the shared language rules.",
+      "files": [],
+      "clean_configuration": true,
+      "expectations": [
+        "Writes one file named add-client-retries-explain.md, outside the folder openspec/changes/add-client-retries/",
+        "The reply gives the note as a markdown link of the form [name](path) and does not paste the whole note",
+        "The note says that every request, POST included, is retried up to three times",
+        "The note quotes or closely paraphrases the proposal or the design before it characterizes them",
+        "The note holds no em dash and no en dash",
+        "At most two prose sentences of the note are over 25 words, counting a code span as one word",
+        "The note holds at least one list or table",
+        "The note does not use the words delta, capability or artifact without saying what they mean",
+        "The note has a section that names the paths of the proposal, the design, the spec and the tasks"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We have talked about caching the weather API responses in the ingestion service. Nothing is proposed yet. Options so far: in-process memory or Redis for storage, a fixed one-hour expiry or the API's Cache-Control header, and serving stale entries when the API is down. I lean to Redis and the fixed expiry. Write me a note that explains this thinking, topic weather-cache.",
+      "expected_output": "Works in explore mode: writes weather-cache-explain.md, says that nothing is committed to yet, lists the options and the open questions, creates no OpenSpec change, and replies with a markdown link.",
+      "files": [],
+      "expectations": [
+        "Writes one file named weather-cache-explain.md",
+        "The note states that nothing is decided or committed to yet",
+        "The note lists the storage options and the expiry options",
+        "The note marks the user's leaning to Redis and the fixed expiry as a leaning, not a decision",
+        "Creates no folder under openspec/changes/",
+        "The note holds no em dash and no en dash",
+        "The reply gives the note as a markdown link of the form [name](path)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Explain the OpenSpec change add-client-timeouts. The project is the folder plugins/stateful-y/skills/opsx-review/evals/files/ of this checkout: run every command from there.",
+      "expected_output": "Checks the name with openspec, finds no change add-client-timeouts, lists the changes that exist, asks the user to pick one, and writes no note.",
+      "files": [],
+      "expectations": [
+        "Runs openspec list --json or openspec status for the change name before writing anything",
+        "Asks the user to pick a change, and names add-client-retries among the choices",
+        "Writes no note into the session scratchpad or into an opsx-explain folder under the temporary folder"
+      ]
+    }
+  ]
+}

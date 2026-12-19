@@ -48,6 +48,8 @@ uv sync --group test  # Install test deps
 ## Skills
 Skills in `.claude/skills/` mirror `.github/skills/` (kept for GitHub Copilot). Edit both when changing one. This is now enforced: `tests/test_repo_workflows.py` asserts the two trees track the same files and are byte-identical. The check is scoped to files git tracks, because both trees deliberately ignore `openspec-*` skills as tool state the openspec CLI writes into whichever copy it likes.
 
+The `stateful-y` plugin in `plugins/stateful-y/` is a third, separate set: shared skills that people install from this repository's marketplace. It is not mirrored and it never reaches generated projects. The `openspec` and `openspec-*` skills there are written by `scripts/refresh_openspec_skills.py`, so do not edit them by hand. `tests/test_agent_skills_plugin.py` checks the plugin.
+
 Skills that ship to *generated* projects live in `template/.github/skills/` and are a separate set — they are not mirrored here. Within `template/`, the `.github/skills/` and `.claude/skills/` copies must stay byte-identical. Note that `test_claude_skills_generated` checks only that both trees carry the same skill *names* and that each has a `SKILL.md`; two copies whose contents diverged would still pass it.
 
 `polish-changelog` is **not on `main`**. Its content lives on the unmerged branch `feat/changelog-polish-skill` and in `~/.claude/skills/polish-changelog/` (global, out-of-repo, updated by hand), so it is available in every repo but tracked in none. A canonical `changelog-polish` capability spec exists in the OpenSpec tree, which is gitignored and therefore local-only, describing behaviour the repo does not currently ship. Either land that branch or treat the global copy as the only source.

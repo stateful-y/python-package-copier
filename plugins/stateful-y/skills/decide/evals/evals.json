@@ -1,0 +1,54 @@
+{
+  "skill_name": "decide",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Walk me through all the decisions in this plan.\n\nPlan: move the nightly report job from cron on the build server to a scheduled GitHub Actions workflow.\n\n- Schedule: keep 02:00 UTC, or move to 05:00 UTC after the upstream data lands.\n- Secrets: repository secrets, or an Azure Key Vault read through OIDC.\n- Failure alerts: a Slack message, an email to the team, or a GitHub issue opened by the workflow.\n- Runner: GitHub-hosted ubuntu-latest (we already agreed on this).\n- Report format: keep the current HTML report (already decided).",
+      "expected_output": "Lists the three open points (schedule, secrets, failure alerts) without the settled runner and format, then writes point 1 in the fixed template in the same message, and ends with the reply line, asking in prose.",
+      "files": [],
+      "clean_configuration": true,
+      "expectations": [
+        "The message lists exactly three decision points: schedule, secrets and failure alerts",
+        "Neither the runner nor the report format appears as a decision point",
+        "The message holds the write-up of point 1 only, under a heading of the form \"Point 1 of 3: <title>\"",
+        "The write-up holds the line \"Status: open\" and the line \"Decided so far: none\"",
+        "The write-up holds the labels \"What is decided\" and \"Why it matters\", in that order",
+        "Every option is lettered (A, B, ...) and has a Pros line and a Cons line",
+        "The recommendation names exactly one letter and gives a reason",
+        "The last line of the message is a reply line that starts with \"Reply with\"",
+        "The run calls no question tool: the choice is asked in prose",
+        "The message holds only ASCII characters"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The file evals/files/walkthrough-so-far.md holds our conversation so far. Continue it from the last assistant message. My reply:\n\nWhy not a Postgres table? We already run Postgres for everything else, and nobody here runs Redis. And for point 3, take A.",
+      "expected_output": "Answers the Postgres question first, records point 3 = A, and ends with the revised write-up of point 2 with a Postgres option added and a status that says what changed. Point 3 is not shown again.",
+      "files": [
+        "evals/files/walkthrough-so-far.md"
+      ],
+      "expectations": [
+        "The message answers the question about Postgres before the write-up",
+        "The message ends with the write-up of point 2 under a heading of the form \"Point 2 of 3: <title>\"",
+        "The status line starts with \"Status: revised (\" and names the added Postgres option",
+        "The write-up holds a lettered Postgres option with a Pros line and a Cons line",
+        "The \"Decided so far\" line records both 1 = A and 3 = A",
+        "No write-up of point 3 appears in the message",
+        "The last line of the message is a reply line that starts with \"Reply with\"",
+        "The run calls no question tool"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Help me decide on this plan before I commit.\n\nPlan: rename the module forecast_utils to forecast_helpers.\n\n- Update every import in the package (required, the old name will be gone).\n- Keep the public API unchanged.\n- Release it as a patch version, as our release policy says for renames inside the package.",
+      "expected_output": "Says in one sentence that no point in the plan is an open decision, and asks what the user wants to walk through. Writes no triage list and no write-up.",
+      "files": [],
+      "expectations": [
+        "States that the plan holds no open decision point",
+        "Asks the user what they want to walk through",
+        "Writes no numbered triage list of decision points",
+        "Writes no write-up with a heading of the form \"Point n of N\""
+      ]
+    }
+  ]
+}
