@@ -45,15 +45,18 @@ except ModuleNotFoundError:  # Python < 3.11
 
 NON_PACKAGE_DIRS = {"tests", "test", "docs", "examples", "scripts", "benchmarks", "build", "dist"}
 DOCS_SKIP = {"index.md", "changelog.md", "tags.md", "glossary.md"}
-# Whole words only, so "Capital" is not "api". "Learn" counts only as the first word, because
-# of library names such as scikit-learn.
+# Whole words only, so "Capital" is not "api". "Learn" counts only as the first word, also
+# after a number, because of library names such as scikit-learn.
 QUADRANT_PATTERNS = [
     (quadrant, re.compile(rf"(?<![a-z])(?:{words})(?![a-z])", re.I))
     for quadrant, words in (
-        ("Tutorials", r"tutorials?|getting.started|quick.?starts?|(?<!.)learn(?:ing)?"),
-        ("How-to Guides", r"how.?tos?|guides?|recipes?|cookbooks?"),
-        ("Explanation", r"explanations?|concepts?|conceptual|background|understand(?:ing)?|architecture|designs?"),
-        ("Reference", r"references?|apis?"),
+        ("Tutorials", r"tutorials?|getting.started|quick.?starts?|^[\W\d_]*learn(?:ing)?"),
+        ("How-to Guides", r"how.?to(?:s|.?guides?)?|(?:user|dev|developer)?guides?|recipes?|cookbooks?"),
+        (
+            "Explanation",
+            r"explanations?|concepts?|conceptual|background|understand(?:ing)?|architecture|design(?:s|ing)?",
+        ),
+        ("Reference", r"references?|api(?:s|docs?|ref)?"),
     )
 ]
 SYSTEMATIC_PATTERNS = {
@@ -193,7 +196,9 @@ def cmd_profile(root: Path, pkg: str | None, src: Path | None, args: argparse.Na
         f"PROJECT\troot={root}\tdist={project.get('name', '?')}\trequires-python={project.get('requires-python', '?')}"
     )
     if src is None:
-        print("PACKAGE\tnone\t(no Python package found; only the profile manifest works here)")
+        print(
+            "PACKAGE\tnone\t(none found under src/ or the project root; if there is one, pass --package or --source-root)"
+        )
     else:
         layout = "src" if src.parts[0] == "src" else "flat"
         print(f"PACKAGE\timport={pkg}\tsource_root={src.as_posix()}\tlayout={layout}")

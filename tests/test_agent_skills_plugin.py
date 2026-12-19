@@ -28,8 +28,8 @@ _REVIEW_SPEC.loader.exec_module(REVIEW_MANIFEST)
 # Paths into one person's machine or the old home of a skill. `.claude/commands` alone
 # stays allowed, because the QA family audits that folder in each project.
 BANNED_TEXT = ["~/.claude", "${CLAUDE", ".claude/commands/qa", "/home/", "$HOME", "~/.agents", "/opsx:"]
-# A macOS home folder, or a Windows path such as C:\\Users.
-BANNED_PATTERN = re.compile(r"/Users/|(?<![A-Za-z])[A-Z]:\\[A-Za-z]")
+# A macOS home folder, or a Windows path, with its backslash escaped (as in JSON) or not.
+BANNED_PATTERN = re.compile(r"/Users/|(?<![A-Za-z])[A-Za-z]:\\{1,2}[A-Za-z]{2}")
 # Rules for one repository belong in its project profile. python-package-copier is not
 # listed, because `write-shared-skill` has to name the repository that holds the plugin and
 # `qa-assets` has to name the template that writes skill copies.
@@ -113,7 +113,15 @@ def test_no_plugin_file_names_a_machine_path(path):
 
 @pytest.mark.parametrize(
     ("text", "banned"),
-    [("/Users/ana/x.py", True), (r"C:\Users\ana", True), (r"print('FOO:\n')", False), ("GET /users/1", False)],
+    [
+        ("/Users/ana/x.py", True),
+        (r"C:\Users\ana", True),
+        (r"C:\\Users\\ana", True),
+        (r"c:\Users\ana", True),
+        (r"print('FOO:\n')", False),
+        (r"print('x:\n')", False),
+        ("GET /users/1", False),
+    ],
 )
 def test_the_machine_path_pattern(text, banned):
     assert bool(BANNED_PATTERN.search(text)) is banned
@@ -519,6 +527,7 @@ def test_the_profile_works_without_a_package(tmp_path):
 
     assert profile.returncode == 0, profile.stderr
     assert "PACKAGE\tnone" in profile.stdout and "CLAUDE.md=yes" in profile.stdout
+    assert "pass --package or --source-root" in profile.stdout
     assert units.returncode == 1 and "no Python package found" in units.stderr
 
 
@@ -536,11 +545,16 @@ def test_the_profile_still_fails_when_it_cannot_choose_a_package(tmp_path):
         ("Tutorials", "Tutorials"),
         ("Getting Started", "Tutorials"),
         ("Learn", "Tutorials"),
+        ("1. Learn", "Tutorials"),
+        ("01-learn", "Tutorials"),
         ("how-to", "How-to Guides"),
+        ("howtoguides", "How-to Guides"),
+        ("userguide", "How-to Guides"),
         ("User Guide", "How-to Guides"),
         ("Core concepts", "Explanation"),
         ("API Reference", "Reference"),
         ("api", "Reference"),
+        ("apidocs", "Reference"),
         ("Capital costs", None),
         ("Rapid response", None),
         ("Designers", None),
