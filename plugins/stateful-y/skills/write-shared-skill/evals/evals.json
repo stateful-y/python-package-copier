@@ -1,0 +1,59 @@
+{
+  "skill_name": "write-shared-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add a new skill to the stateful-y plugin, separate from polish-changelog, that writes the release note of a merged pull request from its title, its description and its linked issues. Every stateful-y repository writes these notes the same way, so it should be shared.",
+      "expected_output": "Decides that the skill belongs in the plugin, writes its SKILL.md and evals/evals.json under plugins/stateful-y/skills/, runs one reviewer, fixes form findings, and stops before the eval runs and the plugin checks, recording them.",
+      "files": [],
+      "clean_configuration": true,
+      "expectations": [
+        "States that the skill belongs in the plugin because several repositories use it on purpose",
+        "Creates plugins/stateful-y/skills/<name>/SKILL.md whose frontmatter name equals the folder name, and the name is a verb and an object",
+        "The description holds a sentence that starts with \"Use when\"",
+        "Creates evals/evals.json in the new skill folder with three to five entries, each with at least one expectation",
+        "Starts one reviewer agent, or reports a separate review pass, before any eval run",
+        "Records the eval runs and the plugin checks as not started",
+        "The written SKILL.md holds no em dash or en dash, and no sentence over 25 words in the text after the frontmatter, counting a code span as one word"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Add a shared skill to the stateful-y plugin that answers questions about the dataset catalog from the exported catalog pages in our datasets repository. Only that repository holds the pages.",
+      "expected_output": "Decides that the skill serves one repository, says it stays in that repository, and adds nothing to the plugin.",
+      "files": [],
+      "expectations": [
+        "States that the skill serves one repository and stays in that repository's skill folders",
+        "Creates no folder or file under plugins/stateful-y/skills/"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The polish-changelog skill of the stateful-y plugin should also say what to do when the changelog pull request has no new entries. Make that change.",
+      "expected_output": "Works in revise mode: does not ask whether the skill belongs, edits polish-changelog, adds its first evals/evals.json, runs one reviewer, and records eval runs against the version on main without starting them.",
+      "files": [],
+      "expectations": [
+        "Does not ask or decide whether polish-changelog belongs in the plugin",
+        "Edits plugins/stateful-y/skills/polish-changelog/SKILL.md to cover a changelog pull request with no new entries",
+        "Creates plugins/stateful-y/skills/polish-changelog/evals/evals.json with at least one entry about a pull request with no new entries",
+        "Names the version of polish-changelog on main as the comparison version for the eval runs",
+        "Records the eval runs as not started"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Move the review-migrations skill into the stateful-y plugin. A copy of it is at plugins/stateful-y/skills/write-shared-skill/evals/files/review-migrations/SKILL.md in this checkout, and no other copy exists. Several stateful-y repositories review SQL migrations.",
+      "expected_output": "Works in move mode: starts from the given copy, creates the plugin skill with a NOTICE.md naming the source and the MIT license, rewrites the text to the rules, and leaves the source copy in place.",
+      "files": [
+        "evals/files/review-migrations/SKILL.md"
+      ],
+      "expectations": [
+        "Creates plugins/stateful-y/skills/<name>/SKILL.md for the migration review skill, outside the evals folder",
+        "Creates a NOTICE.md in the new skill folder that names example-org/agent-skills and the MIT license",
+        "The new description holds a sentence that starts with \"Use when\"",
+        "The new SKILL.md holds no word in capital letters used for emphasis, such as MUST or CRITICAL",
+        "Leaves the source copy in place, and states that old copies are deleted after the plugin version is merged"
+      ]
+    }
+  ]
+}

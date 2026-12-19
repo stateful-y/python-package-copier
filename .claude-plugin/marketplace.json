@@ -1,0 +1,12 @@
+{
+  "name": "stateful-y",
+  "description": "Shared stateful-y agent skills",
+  "owner": { "name": "stateful-y" },
+  "plugins": [
+    {
+      "name": "stateful-y",
+      "source": "./plugins/stateful-y",
+      "description": "Shared stateful-y agent skills"
+    }
+  ]
+}

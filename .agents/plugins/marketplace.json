@@ -1,0 +1,17 @@
+{
+  "name": "stateful-y",
+  "plugins": [
+    {
+      "name": "stateful-y",
+      "source": {
+        "source": "local",
+        "path": "./plugins/stateful-y"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

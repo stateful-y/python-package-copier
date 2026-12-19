@@ -29,6 +29,7 @@ A modern Python package template using [Copier](https://copier.readthedocs.io/) 
 - **[Update from Template](pages/how-to/update-template.md)** - Pull in template improvements
 - **[Add Dependencies](pages/how-to/add-dependencies.md)** - Manage runtime and dev dependencies
 - **[Contribute to the Template](pages/how-to/contribute.md)** - Help improve the template
+- **[Install the Agent Skills](pages/how-to/install-agent-skills.md)** - Add the shared skills to Claude Code or Codex
 
 ## Reference
 
@@ -37,6 +38,7 @@ A modern Python package template using [Copier](https://copier.readthedocs.io/) 
 - **[Commands](pages/reference/commands.md)** - just, nox, and uv command reference
 - **[GitHub Workflows](pages/reference/github-workflows.md)** - CI/CD workflow details
 - **[Configuration Files](pages/reference/configuration.md)** - Tool configuration reference
+- **[Agent Skills Plugin](pages/reference/agent-skills-plugin.md)** - Plugin layout, manifests, and skill rules
 
 ## Explanation
 

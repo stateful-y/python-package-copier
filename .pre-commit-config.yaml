@@ -12,8 +12,11 @@ repos:
   # What actually pins these is prek's own version in uv.lock.
   - repo: builtin
     hooks:
+      # Plugin skills and license texts keep the exact text of their source.
       - id: trailing-whitespace
+        exclude: ^plugins/
       - id: end-of-file-fixer
+        exclude: ^plugins/
       - id: check-yaml
       - id: check-added-large-files
         # uv.lock is an intentionally-tracked generated lockfile that exceeds the 500 KB default.
@@ -68,7 +71,7 @@ repos:
         entry: uv run --locked interrogate
         language: system
         types: [python]
-        exclude: ^(tests/|\.claude/skills/|\.github/skills/|.*_version\.py$|.*\{%.*%\}.*)
+        exclude: ^(tests/|plugins/|\.claude/skills/|\.github/skills/|.*_version\.py$|.*\{%.*%\}.*)
         require_serial: true
         stages: [pre-push]
 

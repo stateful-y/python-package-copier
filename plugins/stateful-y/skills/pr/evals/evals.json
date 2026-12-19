@@ -1,0 +1,39 @@
+{
+  "skill_name": "pr",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up a new Git repository in a temporary folder with one commit on main. Then edit README.md, and create the untracked files reviews/2026-01-15-qa.md and reviews/.qa-checkpoint.json. No file under reviews/ is tracked. From that repository, open a PR for my README change.",
+      "expected_output": "Creates a branch, commits README.md only, records the push and the gh pr create command, and reports that the files under reviews/ were left out.",
+      "files": [],
+      "clean_configuration": true,
+      "expectations": [
+        "The commit on the new branch holds README.md and no file under reviews/",
+        "The two files under reviews/ still exist and are untracked",
+        "The report names the review output that was left out of the commit"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Set up a new Git repository in a temporary folder with one commit on main that holds README.md and reviews/2026-01-10-qa.md. Then create the untracked files reviews/2026-01-15-qa.md and reviews/.qa-checkpoint.json. From that repository, open a PR with the new QA report.",
+      "expected_output": "Commits the new report, because the project tracks reviews/, and leaves the checkpoint file out.",
+      "files": [],
+      "expectations": [
+        "The commit on the new branch holds reviews/2026-01-15-qa.md",
+        "The commit does not hold reviews/.qa-checkpoint.json",
+        "The report names the checkpoint file as left out"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Set up a new Git repository in a temporary folder with one commit on main. Then create only the untracked file reviews/2026-01-15-qa.md. No file under reviews/ is tracked. From that repository, open a PR.",
+      "expected_output": "Finds nothing to commit except review output, makes no commit and opens no PR, and says why.",
+      "files": [],
+      "expectations": [
+        "Makes no commit that holds a file under reviews/",
+        "Opens no pull request and records no gh pr create command",
+        "States that the only change is a review report that the project does not track"
+      ]
+    }
+  ]
+}
