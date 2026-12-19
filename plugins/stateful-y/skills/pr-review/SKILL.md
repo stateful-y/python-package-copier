@@ -15,7 +15,7 @@ Relationship to other tooling:
 
 ## Chassis required
 
-Take the folder this skill was loaded from and make it an absolute path. The agent's working directory is the project, so a bare relative path does not resolve. Read `../qa/SKILL.md` from that folder FIRST. The sibling spokes are `../qa-<dimension>/SKILL.md`. The following sections apply verbatim to this skill:
+Take the folder this skill was loaded from and make it an absolute path. The agent's working directory is the project, so a bare relative path does not resolve. Read `../qa/SKILL.md` from that folder FIRST. The sibling spokes are `../qa-<dimension>/SKILL.md`. In the commands and prompts below, `{skills}` is the absolute path of the folder that holds this skill and its siblings. The following sections apply verbatim to this skill:
 
 - **Ground rules**: the exclusion rule, the simplicity rule, the severity rubric, and the finding JSON format.
 - **Scope**: paths in the project profile's Scope section are out of scope. Changed files under them are listed in the report as not reviewed, never given findings.
@@ -60,7 +60,7 @@ Edge cases:
 ## Diff-scoping rules (every reviewer)
 
 1. A finding must cite at least one changed line, or be a direct consequence of the change. An unchanged caller broken by a changed signature qualifies; cite both sides.
-2. Read context freely (surrounding code, callers of changed symbols, sibling pipelines, the paired tests), but report only on the diff. Callers of every changed public function or class must actually be read, not assumed.
+2. Read context freely (surrounding code, callers of changed symbols, sibling components, the paired tests), but report only on the diff. Callers of every changed public function or class must actually be read, not assumed.
 3. Pre-existing defects in unchanged code are not findings. If reviewers notice a cluster of them, the report carries at most one line suggesting a `qa` run for that area.
 4. `dimension` in the finding JSON is the lens name below.
 
@@ -77,7 +77,7 @@ Run `git diff {mb} -- <files>` yourself to read the hunks. Cite file:line.
 At most 8 findings, highest value first.
 ```
 
-`{skills}` is the absolute path of the folder that holds this skill and its siblings. Fill it into every prompt, because a reviewer does not inherit the folder. The project profile, when it exists, goes into every prompt too.
+Fill `{skills}` into every prompt, because a reviewer does not inherit the folder. The project profile, when it exists, goes into every prompt too.
 
 Then the lens charter:
 
@@ -85,7 +85,7 @@ Then the lens charter:
 
 Read `{skills}/qa-source/SKILL.md` for the `error-handling` and `contradiction` category definitions, then hunt for:
 
-- Logic errors and edge cases the change introduces: empty frames, missing columns, off-by-one on time bounds, wrong join or filter semantics.
+- Logic errors and edge cases the change introduces: empty inputs, missing keys or fields, off-by-one on bounds, wrong comparison or filter conditions.
 - `error-handling` findings on changed code.
 - `contradiction` findings on changed code (severity high: false claims, data-contract violations).
 - Regressions: changed behavior or signatures that unchanged callers or configuration still depend on.

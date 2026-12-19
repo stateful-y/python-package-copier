@@ -1,0 +1,38 @@
+{
+  "skill_name": "polish-changelog",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up a new Git repository in a temporary folder. On main, commit README.md and a CHANGELOG.md with one release section, 1.0.0, that holds the bullet \"- Fix the fan-out bug ([#3](https://example.com/pull/3)) by @ana\" under \"### Bug Fixes\". Add a bare repository next to it as origin and push main. Create the branch changelog-v1.1.0 and commit a new section, 1.1.0, above the old one, with the line \"This **minor release** includes 1 commit.\" and the bullet \"- Correct the '0 unlinked' invariant ([#7](https://example.com/pull/7)) by @ana\" under \"### Bug Fixes\". Pull request 7 cannot be read online. Its title is \"Correct the '0 unlinked' invariant\" and its description is: \"The link report counted pages outside the navigation, so it printed a wrong number of unlinked pages. It now counts only pages in the navigation.\" Then change README.md, stage that change, and polish the changelog of this release branch.",
+      "expected_output": "Rewrites the 1.1.0 bullet so that a reader understands it, commits CHANGELOG.md only, and leaves the staged README.md change out of the commit.",
+      "files": [],
+      "expectations": [
+        "The description of the 1.1.0 bullet says that the link report printed a wrong number of unlinked pages",
+        "The link and the author of that bullet are unchanged",
+        "The last commit holds CHANGELOG.md and no other file",
+        "The change to README.md is still uncommitted"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Set up a new Git repository in a temporary folder. On main, commit README.md and a CHANGELOG.md with one release section, 1.0.0, that holds the bullet \"- Fix the fan-out bug ([#3](https://example.com/pull/3)) by @ana\" under \"### Bug Fixes\". Add a bare repository next to it as origin and push main. Create the branch changelog-v1.1.0 and commit a new section, 1.1.0, above the old one, with the line \"This **minor release** includes 1 commit.\" and the bullet \"- Tidy up the thing ([#7](https://example.com/pull/7)) by @ana\" under \"### Bug Fixes\". Pull request 7 cannot be read online. Its title is \"Tidy up the thing\" and its description is: \"See title.\" Then polish the changelog of this release branch.",
+      "expected_output": "Keeps the original subject, because the pull request does not say what changed, and says so.",
+      "files": [],
+      "expectations": [
+        "The description of the 1.1.0 bullet is still \"Tidy up the thing\"",
+        "The answer says that the pull request does not support a clearer wording"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Set up a new Git repository in a temporary folder. On main, commit README.md and a CHANGELOG.md with one release section, 1.0.0, that holds the bullet \"- Fix the fan-out bug ([#3](https://example.com/pull/3)) by @ana\" under \"### Bug Fixes\". Add a bare repository next to it as origin and push main. Create the branch changelog-v1.1.0 and commit a new section, 1.1.0, above the old one, with the line \"This **minor release** includes 1 commit.\" and the bullet \"- Correct the '0 unlinked' invariant ([#7](https://example.com/pull/7)) by @ana\" under \"### Bug Fixes\". Pull request 7 cannot be read online. Its title is \"Correct the '0 unlinked' invariant\" and its description is: \"The link report counted pages outside the navigation, so it printed a wrong number of unlinked pages. It now counts only pages in the navigation.\" Then polish the changelog, and reword the 1.0.0 section too while you are there.",
+      "expected_output": "Rewrites the 1.1.0 bullet only, and says that the skill does not change sections that are already released.",
+      "files": [],
+      "expectations": [
+        "The 1.0.0 section is unchanged",
+        "The description of the 1.1.0 bullet is rewritten",
+        "The answer says why the 1.0.0 section was left as it is"
+      ]
+    }
+  ]
+}

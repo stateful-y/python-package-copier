@@ -45,8 +45,9 @@ each agent starts a skill in its own way. Do not edit these folders by hand. The
 `generatedBy` into the frontmatter's `metadata` block, with the CLI version.
 
 A skill counts as generated when its frontmatter holds `generatedBy`. The script removes a
-generated skill folder that the CLI no longer writes. It never removes a hand-written skill, and it
-stops before removing anything when the CLI writes no skill.
+generated skill folder that the CLI no longer writes. It never removes a hand-written skill. It
+stops before changing anything when the CLI writes no skill, or a skill whose name a hand-written
+one already has.
 
 `opsx-review` and `opsx-explain` are stateful-y's own extensions, so they are maintained by hand.
 
@@ -99,7 +100,7 @@ checks.
 - `name` in the frontmatter equals the folder name. A description that holds ": " is quoted.
 - Every file under `references/`, `assets/` or `scripts/` that a `SKILL.md` names exists.
 - A skill names no machine path, no old location of a shared skill, and no downstream repository.
-  The test lists the exact text. `.claude/commands` alone is allowed, because the QA family
+  The test lists the exact text and the patterns. `.claude/commands` alone is allowed, because the QA family
   audits that folder in each project.
 - No file of a hand-written skill holds an em dash or an en dash. A generated OpenSpec skill is
   not checked, because its text comes from the CLI.

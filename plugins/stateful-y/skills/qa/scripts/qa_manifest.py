@@ -45,11 +45,16 @@ except ModuleNotFoundError:  # Python < 3.11
 
 NON_PACKAGE_DIRS = {"tests", "test", "docs", "examples", "scripts", "benchmarks", "build", "dist"}
 DOCS_SKIP = {"index.md", "changelog.md", "tags.md", "glossary.md"}
+# Whole words only, so "Capital" is not "api". "Learn" counts only as the first word, because
+# of library names such as scikit-learn.
 QUADRANT_PATTERNS = [
-    ("Tutorials", re.compile(r"tutorial|getting.started|quick.?start|learn", re.I)),
-    ("How-to Guides", re.compile(r"how.?to|guide|recipe|cookbook", re.I)),
-    ("Explanation", re.compile(r"explanation|concept|background|understand|architecture|design", re.I)),
-    ("Reference", re.compile(r"reference|api", re.I)),
+    (quadrant, re.compile(rf"(?<![a-z])(?:{words})(?![a-z])", re.I))
+    for quadrant, words in (
+        ("Tutorials", r"tutorials?|getting.started|quick.?starts?|(?<!.)learn(?:ing)?"),
+        ("How-to Guides", r"how.?tos?|guides?|recipes?|cookbooks?"),
+        ("Explanation", r"explanations?|concepts?|conceptual|background|understand(?:ing)?|architecture|designs?"),
+        ("Reference", r"references?|apis?"),
+    )
 ]
 SYSTEMATIC_PATTERNS = {
     "parametrize_with_checks": re.compile(r"\bparametrize_with_checks\b"),
@@ -62,6 +67,10 @@ EXCLUSION_NAME = re.compile(r"(skip|xfail|exclude|ignore|known_fail)", re.I)
 
 class ManifestError(RuntimeError):
     """Raised on any condition that must halt the run rather than guess."""
+
+
+class NoPackageError(ManifestError):
+    """Raised when the project holds no candidate for a Python package."""
 
 
 # --------------------------------------------------------------------------- #
@@ -111,7 +120,9 @@ def resolve_package(root: Path, package: str | None, source_root: str | None) ->
     for p in cands:
         if p.name == wanted:
             return p.name, p.relative_to(root)
-    names = ", ".join(p.name for p in cands) or "none"
+    if not cands:
+        raise NoPackageError("no Python package found under src/ or the project root; pass --package or --source-root")
+    names = ", ".join(p.name for p in cands)
     raise ManifestError(f"cannot pick the package (dist name {dist!r}, candidates: {names}); pass --package")
 
 
@@ -174,23 +185,26 @@ def report_header(path: Path) -> dict:
 # --------------------------------------------------------------------------- #
 
 
-def cmd_profile(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None:
+def cmd_profile(root: Path, pkg: str | None, src: Path | None, args: argparse.Namespace) -> None:
     pyproject = read_pyproject(root)
     project = pyproject.get("project", {})
     tools = pyproject.get("tool", {})
     print(
         f"PROJECT\troot={root}\tdist={project.get('name', '?')}\trequires-python={project.get('requires-python', '?')}"
     )
-    layout = "src" if src.parts[0] == "src" else "flat"
-    print(f"PACKAGE\timport={pkg}\tsource_root={src.as_posix()}\tlayout={layout}")
+    if src is None:
+        print("PACKAGE\tnone\t(no Python package found; only the profile manifest works here)")
+    else:
+        layout = "src" if src.parts[0] == "src" else "flat"
+        print(f"PACKAGE\timport={pkg}\tsource_root={src.as_posix()}\tlayout={layout}")
 
-    subs: dict[str, list[int]] = {}
-    for f in py_files(root / src):
-        subs.setdefault(subpackage_of(f, root / src), []).append(line_count(f))
-    total = sum(sum(v) for v in subs.values())
-    print(f"SUBPACKAGES\t{len(subs)}\tmodules={sum(len(v) for v in subs.values())}\tlines={total}")
-    for name, counts in sorted(subs.items()):
-        print(f"  {name}\tmodules={len(counts)}\tlines={sum(counts)}")
+        subs: dict[str, list[int]] = {}
+        for f in py_files(root / src):
+            subs.setdefault(subpackage_of(f, root / src), []).append(line_count(f))
+        total = sum(sum(v) for v in subs.values())
+        print(f"SUBPACKAGES\t{len(subs)}\tmodules={sum(len(v) for v in subs.values())}\tlines={total}")
+        for name, counts in sorted(subs.items()):
+            print(f"  {name}\tmodules={len(counts)}\tlines={sum(counts)}")
 
     tests = root / "tests"
     n_tests = len(list(tests.rglob("test_*.py"))) if tests.is_dir() else 0
@@ -338,6 +352,23 @@ def root_tests_of(subpackage: Path, tests: Path) -> list[Path]:
     ]
 
 
+def add_root_tests_of_changed(
+    keep: dict[str, list[Path]], groups: dict[str, list[Path]], changed: set[str], root: Path, src: Path
+) -> None:
+    """Add to `keep` the root test files of each changed subpackage that has no folder under tests/."""
+    subs = {
+        subpackage_of(root / name, root / src)
+        for name in changed
+        if name.endswith(".py") and (root / name).is_relative_to(root / src)
+    }
+    for sub in sorted(subs - {"(root)"} - set(groups)):
+        # Each file goes into one unit, also when the root unit is kept for another change.
+        taken = {f for files in keep.values() for f in files}
+        named = [f for f in root_tests_of(root / src / sub, root / "tests") if f not in taken]
+        if named:
+            keep[sub] = named
+
+
 def cmd_units(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None:
     changed = read_changed(args.changed)
     scope = root / (args.path or src)
@@ -387,6 +418,8 @@ def cmd_units(root: Path, pkg: str, src: Path, args: argparse.Namespace) -> None
                 ]
                 if changed & ({p.relative_to(root).as_posix() for p in files} | set(paired)):
                     keep[sub] = files
+            if not want_sub:
+                add_root_tests_of_changed(keep, groups, changed, root, src)
             groups = keep
     n = 0
     for sub, files in sorted(groups.items()):
@@ -836,7 +869,13 @@ def main() -> int:
 
     root = Path.cwd()
     try:
-        pkg, src = resolve_package(root, args.package, args.source_root)
+        try:
+            pkg, src = resolve_package(root, args.package, args.source_root)
+        except NoPackageError:
+            # The profile also lists gates, docs and conventions, which need no package.
+            if args.cmd != "profile":
+                raise
+            pkg, src = None, None
         {
             "profile": cmd_profile,
             "changed": cmd_changed,

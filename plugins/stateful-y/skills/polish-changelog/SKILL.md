@@ -127,7 +127,7 @@ git diff --word-diff -- CHANGELOG.md   # descriptions and section placement may 
 Then commit and push to the PR branch: **do not merge**:
 
 ```bash
-git commit -am "chore(changelog): polish release notes for vX.Y.Z"
+git commit -m "chore(changelog): polish release notes for vX.Y.Z" -- CHANGELOG.md   # this file only, even when others are changed or staged
 git push
 ```
 
