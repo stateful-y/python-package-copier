@@ -1,6 +1,6 @@
 ---
 name: qa-ui-frontend-source
-description: "QA-UI spoke: front-end source review (dead code, React idioms, error and loading states, project conventions, duplication, naming, needless complexity, comments)."
+description: "Run a multi-agent QA review of the source of a TypeScript React front end for dead code, React idioms, error and loading states, project conventions, duplication, naming, needless complexity and comments. This is the frontend-source dimension of the qa-ui skill. Use when the request contains the word QA or names qa-ui-frontend-source. Do not use for any other request to review, check or look at something, such as 'look at this component' or 'clean up these components': do that work directly. For any review of a branch or of changes before a push or merge, use pr-review. For several dimensions at once, use qa-ui."
 ---
 
 # qa-ui-frontend-source

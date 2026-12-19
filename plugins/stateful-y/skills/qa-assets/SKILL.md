@@ -1,6 +1,6 @@
 ---
 name: qa-assets
-description: "QA spoke: agent-asset freshness audit (project commands and skills, CLAUDE.md and other agent instructions, the QA profile, hub-spoke integrity)."
+description: "Run a multi-agent QA review of a project's agent assets for stale or broken content: commands, skills, CLAUDE.md and other agent instructions, and the QA profile. This is the assets dimension of the qa skill. Use when the request contains the word QA or names qa-assets. Do not use for any other request to review, check or look at something, such as 'is CLAUDE.md out of date' or 'look at my skills': do that work directly. For any review of a branch or of changes before a push or merge, use pr-review. For several dimensions at once, use qa."
 ---
 
 # qa-assets
@@ -11,7 +11,13 @@ description: "QA spoke: agent-asset freshness audit (project commands and skills
 
 ## Units
 
-One global unit; the path filter is ignored. Inputs: every tracked or untracked file under `.claude/commands/`, `.claude/skills/`, `.github/skills/`, `.agents/skills/`, and `plugins/*/skills/`, plus `CLAUDE.md`, `AGENTS.md`, `.github/copilot-instructions.md`, and `.claude/qa-profile.md` where they exist (the `profile` manifest's `CONVENTIONS`, `SKILLS`, and `COMMANDS` lines list them). User-level assets are out of scope: they are shared across projects and reviewed where they are maintained. **Always full, never incremental:** this is a cross-file dimension (hub-spoke integrity, cross-asset stale references), so it ignores the chassis `CHANGED_FILES` manifest.
+One global unit; the path filter is ignored. Inputs:
+
+- every tracked or untracked file under `.claude/commands/`, `.claude/skills/`, `.github/skills/`, `.agents/skills/`, and `plugins/*/skills/`;
+- `CLAUDE.md`, `AGENTS.md`, `.github/copilot-instructions.md`, and `.claude/qa-profile.md`, where they exist;
+- `.copier-answers.yml`, where it exists.
+
+The `CONVENTIONS`, `SKILLS`, and `COMMANDS` lines of the `profile` manifest list the first two groups. They do not list `.copier-answers.yml`, so look for it yourself. User-level assets are out of scope: they are shared across projects and reviewed where they are maintained. **Always full, never incremental:** this is a cross-file dimension (hub-spoke integrity, cross-asset stale references), so it ignores the chassis `CHANGED_FILES` manifest.
 
 ## Reviewer prompt
 
@@ -43,9 +49,16 @@ Findings per category:
   spoke must begin with the read-the-hub instruction; flag spokes defining hub content locally (severity
   medium: drift seed). Deprecation pointer files are valid assets when their replacement exists; flag
   pointers whose target is gone.
-- A project copy of a skill from the shared plugin lets two versions compete. Flag each as medium when it
-  has no stated reason (a comment or profile note saying why the project diverges); project-specific QA
-  facts belong in `.claude/qa-profile.md`.
+- A project copy of a skill from the shared plugin lets two versions compete. Flag each copy as medium,
+  except in these three cases:
+  - The project states why it diverges, in a comment or a profile note.
+  - The project template wrote the copy. This holds when `_src_path` in `.copier-answers.yml` names
+    `python-package-copier`, and the skill is `diataxis-docs-planner`, `diataxis-tutorial-writer`,
+    `diataxis-howto-writer`, `diataxis-reference-writer`, `diataxis-explanation-writer`,
+    `diataxis-notebook-writer` or `polish-changelog`. A template update keeps these copies current.
+  - The OpenSpec CLI wrote the copy. The skill is then named `openspec` or `openspec-*`, and its
+    frontmatter holds `author: openspec`.
+- Project-specific QA facts belong in `.claude/qa-profile.md`, not in a copied skill.
 - `.claude/qa-profile.md`: every path, skill, script, recipe, and module it names must exist.
 
 ### mirror-drift

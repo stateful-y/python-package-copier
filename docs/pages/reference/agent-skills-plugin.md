@@ -85,6 +85,7 @@ every eval file that exists.
 | `evals[].expected_output` | Yes | A non-empty string: the result in plain words. |
 | `evals[].expectations` | Yes | A non-empty list of non-empty strings, each judged true or false by a grader. |
 | `evals[].files` | No | Each path, relative to the skill folder, exists. |
+| `evals[].selection` | No | Not checked. `true` marks an entry that tests the description: which skill a request starts. |
 | `evals[].clean_configuration` | No | Not checked. `true` marks the entry to run, on request, in a session without personal instructions. |
 
 ## Skill rules
@@ -108,13 +109,25 @@ checks.
 
 `.claude/qa-profile.md` holds a repository's own rules. The Diataxis skills, the QA family,
 `pr-review` and `opsx-review` read it when it exists, and work without it. `qa-ui` requires its
-Front end section. The `qa` skill's `--init-profile` option
-drafts one.
+Front end section. The `qa` skill's `--init-profile` option drafts one. Every section is optional
+for the other skills.
 
 | Section | Read by | Holds |
 | --- | --- | --- |
-| Documentation | Diataxis skills | Whether the project has a notebook gallery, where notebooks live, how they run. |
+| Package | QA family | The import name and source root, when detection picks the wrong package. |
 | Scope | QA family, `pr-review` | Paths excluded from review. |
-| Conventions | QA family, `pr-review` | Project rules, including test rules. |
-| Deterministic gates | QA family, `pr-review` | Gates the manifest cannot detect. Their rules are not reported. |
-| Front end | `qa-ui` | The source root, API modules, application, shared parts and route groups. |
+| Data contract | QA family, `pr-review`, `opsx-review` | Rules whose violation breaks callers. A violation is severity high. |
+| Conventions | QA family, `pr-review`, `opsx-review` | Project rules, including test rules, and where they are stated. |
+| Naming | `qa-source`, `qa-design`, `qa-ui` and its front-end skills | Changes to the default naming rules, and the front-end naming table. |
+| Documentation | Diataxis skills | Whether the project has a notebook gallery, where notebooks live, how they run. |
+| Front end | `qa-ui` and its front-end and contract skills | The source root, API modules, application, shared parts and route groups. |
+| Deterministic gates | QA family, `pr-review`, `opsx-review` | Gates the manifest cannot detect. Their rules are not reported. |
+| Layering | `qa-source`, `qa-design`, the `qa-ui` front-end skills, `pr-review`, `opsx-review` | The allowed import direction between subpackages, and the shared helpers. |
+| Families | `qa-design` | Groups of sibling classes and the conventions they share. |
+| Test suite | `qa-tests` | The systematic check suite and how it declares exclusions. |
+| Library idioms | `qa-source`, `qa-ui-frontend-source` | Core libraries and what idiomatic use of each means. |
+| Docs | `qa-docs`, `qa-docstrings` | Glossary, companion notebooks, API page addresses, rendered docstrings. |
+| Extra categories | QA family, except `qa-assets`, `qa-ui-contract` and `qa-ui-frontend-design` | Review categories of the project, each with a severity. |
+
+`pr-review` also passes the whole profile to each of its reviewers. The template that
+`--init-profile` fills in is in the `qa` skill, under "Project profile".

@@ -1,6 +1,6 @@
 ---
 name: qa-design
-description: "QA spoke: design review (dependency direction, shared-base leakage, composition violations, dead modules, needless abstraction, cross-family and naming consistency)."
+description: "Run a multi-agent QA review of the design of a Python package for dependency direction, shared-base leakage, composition violations, dead modules, needless abstraction and consistent naming. This is the design dimension of the qa skill. Use when the request contains the word QA or names qa-design. Do not use for any other request to review, check or look at something, such as 'what do you think of this structure' or 'is this a good design': do that work directly. For any review of a branch or of changes before a push or merge, use pr-review. For several dimensions at once, use qa."
 ---
 
 # qa-design
@@ -64,7 +64,11 @@ Families are the groups the profile's Families section names; otherwise, classes
 2. Learned or cached state: follow the convention the project states (for example, scikit-learn's trailing underscore for attributes set in `fit`); flag exceptions. Skip when no convention is stated or evident from a majority.
 3. Error style: the same failure mode (missing input, invalid configuration, use before initialization or fitting) must raise the same exception type with the same message shape across families.
 4. Class metadata: tags, registries, class attributes, or decorators declaring capabilities are applied consistently for equivalent capabilities.
-5. Verbs, prefixes and parameters across the package: using the functions in `SYMBOLS` and `UNEXPORTED_PUBLIC`, and reading bodies where the name alone cannot settle it, flag a verb or judgement prefix used with two meanings in different modules (a `get_` that raises in one module and returns `None` in another; a `check_` that reads configuration in one module and a remote service in another), and the same concept passed under two parameter names across functions. One finding per verb or concept, listing every divergent site; the suggestion names the one form to keep, per `NAMING_CONVENTIONS`. Per-name issues inside one module belong to `qa-source` (`naming`), not here.
+5. Verbs, prefixes and parameters across the package. Use the functions in `SYMBOLS` and `UNEXPORTED_PUBLIC`, and read a body where the name alone cannot settle it. Flag:
+   - a verb or prefix used with two meanings in different modules. Examples: a `get_` that raises in one module and returns `None` in another; a `check_` that raises in one module and returns a boolean in another;
+   - the same concept passed under two parameter names across functions.
+
+   Write one finding per verb or concept, listing every divergent site. The suggestion names the one form to keep, per `NAMING_CONVENTIONS`. Per-name issues inside one module belong to `qa-source` (`naming`), not here.
 
 ## Aggregation
 

@@ -28,7 +28,8 @@ _REVIEW_SPEC.loader.exec_module(REVIEW_MANIFEST)
 # stays allowed, because the QA family audits that folder in each project.
 BANNED_TEXT = ["~/.claude", "${CLAUDE", ".claude/commands/qa", "/home/", "$HOME", "~/.agents", "/opsx:"]
 # Rules for one repository belong in its project profile. python-package-copier is not
-# listed, because `write-shared-skill` has to name the repository that holds the plugin.
+# listed, because `write-shared-skill` has to name the repository that holds the plugin and
+# `qa-assets` has to name the template that writes skill copies.
 BANNED_IN_SKILLS = [
     "yohou",
     "kedro-dagster",
@@ -116,6 +117,36 @@ def test_no_hand_written_skill_file_holds_a_dash(skill):
     files = sorted(p for p in skill.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
     with_dash = [str(p.relative_to(ROOT)) for p in files if DASH.search(p.read_text(encoding="utf-8"))]
     assert with_dash == [], f"em or en dash in {with_dash}"
+
+
+QA_SPOKES = [skill for skill in SKILLS if skill.name.startswith("qa-") and skill.name != "qa-ui"]
+
+
+@pytest.mark.parametrize("skill", QA_SPOKES, ids=lambda skill: skill.name)
+def test_a_qa_spoke_starts_only_on_an_explicit_qa_request(skill):
+    # A spoke starts many agents, so "review my tests" must not select it.
+    description = _frontmatter(skill)["description"]
+    assert "multi-agent" in description[:40]
+    assert f"Use when the request contains the word QA or names {skill.name}." in description
+    assert "Do not use for any other request" in description
+
+
+def test_qa_assets_expects_every_skill_the_template_copies_into_a_project():
+    template = {path.parent.name for path in (ROOT / "template" / ".claude" / "skills").glob("*/SKILL.md")}
+    copies = template & {skill.name for skill in SKILLS}
+    text = (PLUGIN / "skills" / "qa-assets" / "SKILL.md").read_text(encoding="utf-8")
+
+    assert copies
+    assert {name for name in copies if f"`{name}`" not in text} == set()
+
+
+def test_the_reference_page_lists_every_section_of_the_project_profile():
+    hub = (PLUGIN / "skills" / "qa" / "SKILL.md").read_text(encoding="utf-8")
+    page = (ROOT / "docs" / "pages" / "reference" / "agent-skills-plugin.md").read_text(encoding="utf-8")
+    template = re.search(r"```markdown\n# QA profile\n(.*?)\n```", hub, re.DOTALL).group(1)
+    table = page.split("| Section | Read by | Holds |\n| --- | --- | --- |\n")[1].split("\n\n")[0]
+
+    assert [row.split("|")[1].strip() for row in table.splitlines()] == re.findall(r"^## (.+)$", template, re.M)
 
 
 EVAL_FILES = sorted((PLUGIN / "skills").glob("*/evals/evals.json"))

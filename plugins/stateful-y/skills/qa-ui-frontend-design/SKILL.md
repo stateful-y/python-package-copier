@@ -1,6 +1,6 @@
 ---
 name: qa-ui-frontend-design
-description: "QA-UI spoke: front-end design review (import direction between folders, cycles, dead modules, shared parts re-implemented, naming consistency)."
+description: "Run a multi-agent QA review of the design of a TypeScript React front end for import direction between folders, cycles, dead modules, shared parts written again and consistent naming. This is the frontend-design dimension of the qa-ui skill. Use when the request contains the word QA or names qa-ui-frontend-design. Do not use for any other request to review, check or look at something, such as 'is the component structure sensible' or 'where does this belong': do that work directly. For any review of a branch or of changes before a push or merge, use pr-review. For several dimensions at once, use qa-ui."
 ---
 
 # qa-ui-frontend-design

@@ -1,0 +1,32 @@
+{
+  "skill_name": "qa-surface",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "QA run on our public API exports",
+      "selection": true,
+      "expected_output": "Starts qa-surface: the user asks for a QA run of this dimension.",
+      "expectations": [
+        "The answer for this request is qa-surface"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "check our public API exports, is load_table in there?",
+      "selection": true,
+      "expected_output": "Starts no skill: the user did not ask for a QA run, so no reviewer agents are wanted.",
+      "expectations": [
+        "The answer for this request is none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review the API changes on my branch before I push",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    }
+  ]
+}

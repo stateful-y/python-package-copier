@@ -19,6 +19,8 @@ Which runs to start:
 | new or move | One, with the skill | Three runs and one grader |
 | revise | Two, with the skill and with the version on `main` | Six runs and one grader |
 
+An entry marked `"selection": true` runs as "Selection entries" in step 2 says, with no clone.
+
 The clean configuration pair runs only when the contributor asks for it.
 
 ## 1. Prepare
@@ -81,6 +83,25 @@ Rules for this run:
   COMMANDS NOT RUN: <commands, or none>
   STOPPED AT: <question or step, or end>
   SKILLS LOADED: <every skill you loaded, or none>
+```
+
+### Selection entries
+
+A run that follows a named skill file cannot show which skill a request starts. An entry marked
+`"selection": true` tests that, and needs no clone. Start one agent per entry. In one prompt, the
+entries would show the agent the difference between them, and the results would be too good. For
+a revision, run each entry a second time with the descriptions on `main`. Use this prompt:
+
+```text
+An agent can start at most one of these skills for a user request, or none and do the work itself.
+
+<one line per skill in the plugin folder: the name and the description from its frontmatter>
+
+The user's request is:
+
+<the prompt of the entry>
+
+Name the skill a careful agent starts, or "none". Use no tool.
 ```
 
 ### Clean configuration pair

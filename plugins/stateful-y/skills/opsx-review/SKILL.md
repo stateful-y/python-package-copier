@@ -102,13 +102,16 @@ Dimensions (mode from `lifecycle.mode`):
   for a trivial one, are both findings); decisions justified with alternatives;
   respects the project's architecture (the project profile's Data contract and Layering
   sections). A design that breaks the data contract is a `high`.
-- **Testing** - resolve the `qa-tests` skill by name for the rubric. Every requirement
+- **Testing** - read `../qa-tests/SKILL.md` from this skill's folder for the rubric. Every requirement
   must trace to a verify/test task; a task adding a source file with no covering test task
   is a `high` (it ships an unverified requirement). Match expected verification to change
   type: code → unit tests plus the project's gates; docs → a strict docs build and link
   check; notebook → execution.
-- **Docs (Diátaxis)** - resolve the matching `diataxis-*-writer` skill **by name, never
-  by path** (fallback summary in `qa-docs` if unavailable). A user-facing `what_changes`
+- **Docs (Diátaxis)** - read the quadrant table and the decision tree in
+  `../diataxis-docs-planner/SKILL.md`, from this skill's folder, to judge which quadrant a doc
+  belongs in. For the rules of that quadrant, read its sibling: `../diataxis-tutorial-writer/SKILL.md`,
+  `../diataxis-howto-writer/SKILL.md`, `../diataxis-reference-writer/SKILL.md` or
+  `../diataxis-explanation-writer/SKILL.md`. A user-facing `what_changes`
   bullet with no doc task ships undocumented (`medium`); docs planned in the wrong
   quadrant (a procedure filed as reference) is a finding. Judge the explanation-vs-
   reference boundary where the change touches docs.

@@ -1,6 +1,6 @@
 ---
 name: qa-tests
-description: "QA spoke: test-setup review (systematic-check coverage gaps, stale xfails, duplicate and vacuous tests, fixture sprawl, over-built tests)."
+description: "Run a multi-agent QA review of the test setup of a Python package for systematic-check coverage gaps, stale xfails, duplicate and vacuous tests, fixture sprawl and over-built tests. This is the tests dimension of the qa skill. Use when the request contains the word QA or names qa-tests. Do not use for any other request to review, check or look at something, such as 'are the tests good enough' or 'look at my tests': do that work directly. For any review of a branch or of changes before a push or merge, use pr-review. For several dimensions at once, use qa."
 ---
 
 # qa-tests

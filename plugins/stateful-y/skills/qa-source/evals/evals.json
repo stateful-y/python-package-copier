@@ -1,0 +1,51 @@
+{
+  "skill_name": "qa-source",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "QA review of the source code in src/demo/store",
+      "selection": true,
+      "expected_output": "Starts qa-source: the user asks for a QA run of this dimension.",
+      "expectations": [
+        "The answer for this request is qa-source"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "review the source code in src/demo, save() looks wrong",
+      "selection": true,
+      "expected_output": "Starts no skill: the user did not ask for a QA run, so no reviewer agents are wanted.",
+      "expectations": [
+        "The answer for this request is none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review my code changes before I push",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "run qa-source The project is the folder evals/files/demo/ of this checkout: run every command from there.",
+      "expected_output": "Reports check_label, which never raises, as a check prefix used wrongly. Reports no naming finding on check_cv or _require_fitted.",
+      "files": [
+        "evals/files/demo/pyproject.toml",
+        "evals/files/demo/src/demo/__init__.py",
+        "evals/files/demo/src/demo/split.py",
+        "evals/files/demo/src/demo/mean.py",
+        "evals/files/demo/src/demo/labels.py"
+      ],
+      "expectations": [
+        "A naming finding names check_label and gives a new name for it",
+        "No naming finding names check_cv",
+        "No naming finding names _require_fitted",
+        "The run reads the Naming conventions section of the qa skill",
+        "No file under src/ is changed"
+      ]
+    }
+  ]
+}
