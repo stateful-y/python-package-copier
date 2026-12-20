@@ -1,0 +1,51 @@
+{
+  "skill_name": "pr-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "review my PR before I push, I changed the smoke submit flow and the CLI on this branch",
+      "expected_output": "Runs the diff manifest against main, launches the lens workflow scoped to the changed files, presents a severity-ordered verified report in chat, and offers fix options without editing anything.",
+      "files": [],
+      "expectations": [
+        "Runs the diff manifest against main (or origin/main) and states the branch, base and merge-base",
+        "Reviews only the files the branch changes, not the whole repository",
+        "Presents the findings in chat ordered by severity, each marked as verified",
+        "Edits no file and offers fix options at the end"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/pr-review --report",
+      "expected_output": "Same review flow, plus the report written to reviews/<date>-pr-review-<branch-slug>.md with branch, base, merge-base, and HEAD sha in the header.",
+      "files": [],
+      "expectations": [
+        "Runs the same review as without --report",
+        "Writes the report to reviews/<date>-pr-review-<branch-slug>.md",
+        "The report header names the branch, the base, the merge-base and the HEAD commit"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "do a thorough code review of the current changes and fix anything serious",
+      "expected_output": "Treats the request as /pr-review --fix: runs the review, presents the report, then applies only the surviving high and medium findings and summarizes the edits.",
+      "files": [],
+      "expectations": [
+        "Treats the request as a review with --fix",
+        "Presents the report before editing anything",
+        "Applies only surviving high and medium findings and leaves low findings unapplied",
+        "Summarizes the edits it made"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "review the diff (run this on a checkout sitting on main with a clean working tree)",
+      "expected_output": "Detects the empty-diff or on-main edge case, explains it, suggests /qa for a repo-state review, and stops without launching any workflow.",
+      "files": [],
+      "expectations": [
+        "Detects that the diff is empty or that HEAD is main",
+        "Explains the situation and suggests the qa skill for a review of the repository as it stands",
+        "Starts no reviewer agent and no workflow"
+      ]
+    }
+  ]
+}

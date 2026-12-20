@@ -1,0 +1,32 @@
+{
+  "skill_name": "qa-docs",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "run a QA review of the documentation",
+      "selection": true,
+      "expected_output": "Starts qa-docs: the user asks for a QA run of this dimension.",
+      "expectations": [
+        "The answer for this request is qa-docs"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "check the docs for mistakes",
+      "selection": true,
+      "expected_output": "Starts no skill: the user did not ask for a QA run, so no reviewer agents are wanted.",
+      "expectations": [
+        "The answer for this request is none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review the docs changes on my branch before I merge",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    }
+  ]
+}

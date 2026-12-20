@@ -1,0 +1,32 @@
+{
+  "skill_name": "qa-ui-frontend-design",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "run a QA review of the front-end architecture only",
+      "selection": true,
+      "expected_output": "Starts qa-ui-frontend-design: the user asks for a QA run of this dimension.",
+      "expectations": [
+        "The answer for this request is qa-ui-frontend-design"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "where should the settings panel live in frontend/src?",
+      "selection": true,
+      "expected_output": "Starts no skill: the user did not ask for a QA run, so no reviewer agents are wanted.",
+      "expectations": [
+        "The answer for this request is none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review the React folder moves on this branch before I push",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    }
+  ]
+}

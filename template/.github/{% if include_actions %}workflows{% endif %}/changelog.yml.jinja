@@ -86,7 +86,7 @@ jobs:
       # one without a long-lived personal access token.
       - name: Generate a token from the fleet automation GitHub App
         id: app-token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           app-id: {% raw %}${{ secrets.APP_ID }}{% endraw %}
           private-key: {% raw %}${{ secrets.APP_PRIVATE_KEY }}{% endraw %}
@@ -98,7 +98,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install git-cliff
-        uses: taiki-e/install-action@v2.91.1
+        uses: taiki-e/install-action@v2.91.5
         with:
           # renovate: datasource=github-releases depName=orhun/git-cliff
           tool: git-cliff@2.14.2
@@ -135,7 +135,7 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           # renovate: datasource=github-releases depName=astral-sh/uv
-          version: "0.13.15"
+          version: "0.14.0"
 
       - name: Run hooks on generated CHANGELOG
         run: |

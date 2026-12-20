@@ -1,0 +1,32 @@
+{
+  "skill_name": "qa-ui-frontend-source",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "run qa-ui-frontend-source on frontend/src/orders",
+      "selection": true,
+      "expected_output": "Starts qa-ui-frontend-source: the user asks for a QA run of this dimension.",
+      "expectations": [
+        "The answer for this request is qa-ui-frontend-source"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "review the React components in frontend/src/orders",
+      "selection": true,
+      "expected_output": "Starts no skill: the user did not ask for a QA run, so no reviewer agents are wanted.",
+      "expectations": [
+        "The answer for this request is none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review the React components I changed on this branch",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "skill_name": "qa-docstrings",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "do a QA run of the docstrings in src/demo/metrics please",
+      "selection": true,
+      "expected_output": "Starts qa-docstrings: the user asks for a QA run of this dimension.",
+      "expectations": [
+        "The answer for this request is qa-docstrings"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "look over my docstrings in src/demo/metrics.py",
+      "selection": true,
+      "expected_output": "Starts no skill: the user did not ask for a QA run, so no reviewer agents are wanted.",
+      "expectations": [
+        "The answer for this request is none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review the docstrings I changed on this branch before I open the PR",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    }
+  ]
+}

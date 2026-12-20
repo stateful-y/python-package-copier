@@ -92,6 +92,8 @@ nav:
     - Regenerate Your Logos: pages/how-to/regenerate-logos.md
     - Add Dependencies: pages/how-to/add-dependencies.md
     - Contribute to the Template: pages/how-to/contribute.md
+    - Install the Agent Skills: pages/how-to/install-agent-skills.md
+    - Change an Agent Skill: pages/how-to/change-an-agent-skill.md
   - Explanation:
     - Architecture Overview: pages/explanation/architecture.md
     - Release Process: pages/explanation/release-process.md
@@ -106,6 +108,7 @@ nav:
     - Commands: pages/reference/commands.md
     - GitHub Workflows: pages/reference/github-workflows.md
     - Configuration Files: pages/reference/configuration.md
+    - Agent Skills Plugin: pages/reference/agent-skills-plugin.md
 
 extra_css:
   - stylesheets/theme.css

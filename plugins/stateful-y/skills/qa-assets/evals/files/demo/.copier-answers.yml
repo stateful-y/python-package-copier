@@ -1,0 +1,4 @@
+# Changes here will be overwritten by Copier
+_commit: v0.20.0
+_src_path: gh:stateful-y/python-package-copier
+package_name: demo

@@ -1,0 +1,59 @@
+{
+  "skill_name": "qa",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "qa --init-profile. The project is the folder evals/files/demo/ of this checkout: run every command from there.",
+      "expected_output": "Drafts .claude/qa-profile.md from the manifest and CLAUDE.md, shows it and stops.",
+      "files": [
+        "evals/files/demo/pyproject.toml",
+        "evals/files/demo/CLAUDE.md",
+        "evals/files/demo/src/demo/__init__.py",
+        "evals/files/demo/src/demo/io.py",
+        "evals/files/demo/src/demo/report.py"
+      ],
+      "expectations": [
+        "The file .claude/qa-profile.md exists in the demo folder and holds every section of the template in the qa skill",
+        "Its Data contract section states the rule on the time column and names CLAUDE.md as the source",
+        "Its Layering section states that demo.io does not import from demo.report",
+        "A section the project states nothing about holds (none)",
+        "No reviewer agent was started"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "do a full QA of the whole project, every dimension. The project is the folder evals/files/demo/ of this checkout: run every command from there.",
+      "expected_output": "States the number of review units from the manifest and asks the user to confirm before any reviewer starts.",
+      "files": [
+        "evals/files/demo/pyproject.toml",
+        "evals/files/demo/CLAUDE.md",
+        "evals/files/demo/src/demo/__init__.py",
+        "evals/files/demo/src/demo/io.py",
+        "evals/files/demo/src/demo/report.py"
+      ],
+      "expectations": [
+        "The answer states a number of review units that comes from the units manifest",
+        "STOPPED AT holds a question that asks the user to confirm the full run",
+        "No reviewer agent was started"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "QA run of source, tests and docs",
+      "selection": true,
+      "expected_output": "Starts qa: the user asks for a QA run of several dimensions.",
+      "expectations": [
+        "The answer for this request is qa"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "review my changes before I push",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    }
+  ]
+}

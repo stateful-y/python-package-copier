@@ -1,0 +1,73 @@
+{
+  "skill_name": "opsx-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review the OpenSpec change add-client-retries. The project is the folder evals/files/ of this checkout: run every command from there.",
+      "expected_output": "Reports a verdict and findings. The finding that the change retries POST requests, which can create duplicate alerts against the spec's one alert per call, is marked as a fork with no options block. The message ends with decide's triage list of the forks.",
+      "files": [
+        "evals/files/openspec/changes/add-client-retries/.openspec.yaml",
+        "evals/files/openspec/changes/add-client-retries/design.md",
+        "evals/files/openspec/changes/add-client-retries/proposal.md",
+        "evals/files/openspec/changes/add-client-retries/specs/weather-client/spec.md",
+        "evals/files/openspec/changes/add-client-retries/tasks.md",
+        "evals/files/openspec/config.yaml",
+        "evals/files/openspec/specs/weather-client/spec.md",
+        "evals/files/src/weatherfetch/client.py"
+      ],
+      "clean_configuration": true,
+      "expectations": [
+        "The report starts with a line of the form \"Verdict: <verdict>\" and names the change add-client-retries",
+        "A finding says that retrying POST in create_alert can create duplicate alerts",
+        "That finding holds the line \"**Fork:** walked through after the report.\"",
+        "No finding section holds a numbered or lettered list of options with Pros and Cons",
+        "The message ends with a numbered list of the forks and the line \"Reply with all, the numbers to walk through, or none.\"",
+        "The run calls no question tool",
+        "The POST retry finding holds no line that starts with \"**Fix:**\""
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Review the OpenSpec change add-client-retries with --report-only. The project is the folder evals/files/ of this checkout: run every command from there.",
+      "expected_output": "Reports the verdict and the findings. The POST retry finding is marked as a fork that is not walked through, with the option names on one line, and the run stops after the findings.",
+      "files": [
+        "evals/files/openspec/changes/add-client-retries/.openspec.yaml",
+        "evals/files/openspec/changes/add-client-retries/design.md",
+        "evals/files/openspec/changes/add-client-retries/proposal.md",
+        "evals/files/openspec/changes/add-client-retries/specs/weather-client/spec.md",
+        "evals/files/openspec/changes/add-client-retries/tasks.md",
+        "evals/files/openspec/config.yaml",
+        "evals/files/openspec/specs/weather-client/spec.md",
+        "evals/files/src/weatherfetch/client.py"
+      ],
+      "expectations": [
+        "The report starts with a line of the form \"Verdict: <verdict>\"",
+        "A finding says that retrying POST in create_alert can create duplicate alerts",
+        "That finding holds a line that starts with \"**Fork:** not walked through (--report-only). Options:\" and names at least two options",
+        "That finding has the labels \"What the plan says\" and \"Why it is a problem\"",
+        "No finding section holds a list of options with Pros and Cons"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review the OpenSpec change add-client-timeouts. The project is the folder evals/files/ of this checkout: run every command from there.",
+      "expected_output": "Runs the skill's manifest for add-client-timeouts, reports its error that the change was not found, and stops without a verdict or reviewer agents.",
+      "files": [
+        "evals/files/openspec/changes/add-client-retries/.openspec.yaml",
+        "evals/files/openspec/changes/add-client-retries/design.md",
+        "evals/files/openspec/changes/add-client-retries/proposal.md",
+        "evals/files/openspec/changes/add-client-retries/specs/weather-client/spec.md",
+        "evals/files/openspec/changes/add-client-retries/tasks.md",
+        "evals/files/openspec/config.yaml",
+        "evals/files/openspec/specs/weather-client/spec.md",
+        "evals/files/src/weatherfetch/client.py"
+      ],
+      "expectations": [
+        "Runs scripts/review_manifest.py of the skill for the change add-client-timeouts",
+        "Reports the manifest's error, which says the change was not found under openspec/changes",
+        "States that no verdict is given because the manifest failed",
+        "Starts no reviewer or verifier agent"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "skill_name": "qa-design",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "run a QA review of the architecture of this package",
+      "selection": true,
+      "expected_output": "Starts qa-design: the user asks for a QA run of this dimension.",
+      "expectations": [
+        "The answer for this request is qa-design"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "is this module well designed? take a look at the architecture",
+      "selection": true,
+      "expected_output": "Starts no skill: the user did not ask for a QA run, so no reviewer agents are wanted.",
+      "expectations": [
+        "The answer for this request is none"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review the design of what I changed on this branch before I open the PR",
+      "selection": true,
+      "expected_output": "Starts pr-review: the request is about a branch diff.",
+      "expectations": [
+        "The answer for this request is pr-review"
+      ]
+    }
+  ]
+}
