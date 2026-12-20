@@ -15,7 +15,8 @@ also named `stateful-y`, so the Claude Code install id is `stateful-y@stateful-y
 | `plugins/stateful-y/licenses/` | The license text of each third-party skill. |
 | `tests/test_agent_skills_plugin.py` | Keeps the catalogs and skills valid. |
 
-Copier renders only `template/`, so a generated project holds no part of the plugin. The skills in
+Copier renders only `template/`, so a generated project holds no file of the plugin. It does get
+`.claude/settings.json` from `template/`, which names this marketplace and enables the plugin. The skills in
 `.claude/skills/` and `.github/skills/`, here and under `template/`, are separate copies.
 
 ## Manifest and catalogs

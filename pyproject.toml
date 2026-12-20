@@ -3,7 +3,7 @@ requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
-name = "python-package-copier"
+name = "stateful-y-devkit"
 dynamic = ["version"]
 description = "A modern Python package template using copier"
 readme = "README.md"

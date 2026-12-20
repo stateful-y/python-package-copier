@@ -1711,7 +1711,7 @@ def test_copier_answers_stores_all_user_inputs(copie):
     # Verify copier metadata is present
     assert "_commit:" in content, "Missing _commit in .copier-answers.yml"
     assert "_src_path:" in content, "Missing _src_path in .copier-answers.yml"
-    assert "gh:stateful-y/python-package-copier" in content
+    assert "gh:stateful-y/stateful-y-devkit" in content
 
     # Verify all user answers are stored
     assert "author_email: jane@example.com" in content
@@ -2104,6 +2104,27 @@ def test_claude_skills_not_gitignored(copie_session_default):
     assert not re.search(r"^\.claude/$", gitignore, re.MULTILINE), (
         "'.claude/' excludes the directory and makes '!.claude/skills/' unreachable"
     )
+
+
+def test_claude_settings_enable_the_skills_plugin(copie):
+    """Test that generated projects track a settings file that enables the shared plugin."""
+    project_dir = copie.copy().project_dir
+    _git_init(project_dir)
+
+    settings = json.loads((project_dir / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    catalog = json.loads(
+        (Path(__file__).parents[1] / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
+    )
+    marketplace = catalog["name"]
+    assert settings["extraKnownMarketplaces"][marketplace]["source"] == {
+        "source": "github",
+        "repo": "stateful-y/stateful-y-devkit",
+    }
+    for plugin in catalog["plugins"]:
+        assert settings["enabledPlugins"][f"{plugin['name']}@{marketplace}"] is True
+
+    assert not _is_ignored(project_dir, ".claude/settings.json"), "the shared settings must be tracked"
+    assert _is_ignored(project_dir, ".claude/settings.local.json"), "personal settings must stay untracked"
 
 
 # The build steps the docs tooling imports as siblings. They are plain top-level

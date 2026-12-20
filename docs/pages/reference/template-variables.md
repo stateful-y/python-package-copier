@@ -1,6 +1,6 @@
 # Template Variables
 
-When creating a new project with `uvx copier copy --trust gh:stateful-y/python-package-copier my-package`, you'll be prompted for these variables:
+When creating a new project with `uvx copier copy --trust gh:stateful-y/stateful-y-devkit my-package`, you'll be prompted for these variables:
 
 | Variable | Type | Default | Description |
 |----------|------|---------|-------------|

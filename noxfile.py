@@ -1,4 +1,4 @@
-"""Nox sessions for the python-package-copier."""
+"""Nox sessions for the stateful-y-devkit."""
 
 from pathlib import Path
 

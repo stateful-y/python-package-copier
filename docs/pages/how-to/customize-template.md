@@ -5,7 +5,7 @@ This guide shows you how to modify common settings in a project generated from t
 ## Prerequisites
 
 - [uv](https://docs.astral.sh/uv/) installed
-- A project generated with `uvx copier copy gh:stateful-y/python-package-copier my-package`
+- A project generated with `uvx copier copy gh:stateful-y/stateful-y-devkit my-package`
 
 ## Customize Ruff Rules
 

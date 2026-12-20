@@ -1,10 +1,10 @@
 # How to Update from Template
 
-This guide shows you how to pull in the latest template improvements to an existing project generated from python-package-copier.
+This guide shows you how to pull in the latest template improvements to an existing project generated from stateful-y-devkit.
 
 ## Prerequisites
 
-- A project previously generated with `uvx copier copy gh:stateful-y/python-package-copier`
+- A project previously generated with `uvx copier copy gh:stateful-y/stateful-y-devkit`
 - The project must contain a `.copier-answers.yml` file (generated automatically)
 - [copier](https://copier.readthedocs.io/) installed (`uvx copier` works)
 
@@ -26,7 +26,7 @@ copier update --trust
 
 Copier will:
 
-1. Pull the latest template from `gh:stateful-y/python-package-copier`
+1. Pull the latest template from `gh:stateful-y/stateful-y-devkit`
 2. Show you a diff of changes
 3. Prompt for any new configuration questions added since your last update
 4. Apply updates while preserving your modifications
@@ -83,6 +83,10 @@ Template updates can include:
 - **Tool configuration** - ruff rules, coverage settings, pre-commit hooks
 - **Documentation scaffolding** - new doc pages, improved templates
 - **Build system** - dependency group changes, hatchling config
+- **Agent settings** - `.claude/settings.json`, which enables the `stateful-y` [agent skills plugin](../reference/agent-skills-plugin.md)
+
+If your project already has its own `.claude/settings.json`, keep your entries and add the
+template's `extraKnownMarketplaces` and `enabledPlugins` entries beside them.
 
 ## What Is Preserved
 

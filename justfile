@@ -1,4 +1,4 @@
-# justfile for python-package-copier
+# justfile for stateful-y-devkit
 
 # Throwaway build output lives under one directory instead of scattering across
 # the repo root. `site_dir` must agree with `site_dir` in mkdocs.yml, which is what

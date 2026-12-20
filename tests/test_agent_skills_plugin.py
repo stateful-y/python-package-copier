@@ -30,7 +30,7 @@ _REVIEW_SPEC.loader.exec_module(REVIEW_MANIFEST)
 BANNED_TEXT = ["~/.claude", "${CLAUDE", ".claude/commands/qa", "/home/", "$HOME", "~/.agents", "/opsx:"]
 # A macOS home folder, or a Windows path, with its backslash escaped (as in JSON) or not.
 BANNED_PATTERN = re.compile(r"/Users/|(?<![A-Za-z])[A-Za-z]:\\{1,2}[A-Za-z]{2}")
-# Rules for one repository belong in its project profile. python-package-copier is not
+# Rules for one repository belong in its project profile. stateful-y-devkit is not
 # listed, because `write-shared-skill` has to name the repository that holds the plugin and
 # `qa-assets` has to name the template that writes skill copies.
 BANNED_IN_SKILLS = [

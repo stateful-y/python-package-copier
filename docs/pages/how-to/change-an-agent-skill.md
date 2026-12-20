@@ -5,7 +5,7 @@ The `write-shared-skill` skill adds or revises a skill with an agent, and follow
 
 ## Prerequisites
 
-- A checkout of python-package-copier, on a branch from `main`.
+- A checkout of stateful-y-devkit, on a branch from `main`.
 - Claude Code. Codex too, for a change that could behave differently there.
 
 ## Steps
@@ -60,7 +60,7 @@ In Codex, push your branch, add it as a marketplace, and run the skill in a new 
 
 ```console
 git push -u origin <branch>
-codex plugin marketplace add stateful-y/python-package-copier --ref <branch>
+codex plugin marketplace add stateful-y/stateful-y-devkit --ref <branch>
 codex plugin add stateful-y@stateful-y
 ```
 

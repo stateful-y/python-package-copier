@@ -65,7 +65,7 @@ def _snapshot_template(dest: Path, drop: tuple[str, ...] = ()) -> Path:
     """Commit the working tree of this template, as it is now, into a fresh repo.
 
     Update and recopy read the template's location from the project's answers file,
-    which this template hardcodes to `gh:stateful-y/python-package-copier`, and update
+    which this template hardcodes to `gh:stateful-y/stateful-y-devkit`, and update
     needs the recorded `_commit` to exist. A local, clean, committed snapshot gives
     both without touching the network, and carries uncommitted work under test.
     """

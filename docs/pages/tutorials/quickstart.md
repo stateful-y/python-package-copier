@@ -13,7 +13,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 ## Create Your Package
 
 ```bash
-uvx copier copy --trust gh:stateful-y/python-package-copier my-package
+uvx copier copy --trust gh:stateful-y/stateful-y-devkit my-package
 ```
 
 `--trust` lets the template run its one task: drawing your project's logo. That step uses uv, which you
@@ -144,4 +144,4 @@ Documentation builds automatically on every push to main.
 - **[Add Dependencies](../how-to/add-dependencies.md)** - Add runtime and development dependencies
 - **[Reference: Commands](../reference/commands.md)** - Full command reference for just, nox, and uv
 - **[Contributing](../how-to/contribute.md)** - Help improve the template
-- **[GitHub Template](https://github.com/stateful-y/python-package-copier)** - Source code and issues
+- **[GitHub Template](https://github.com/stateful-y/stateful-y-devkit)** - Source code and issues
