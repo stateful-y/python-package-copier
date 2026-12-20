@@ -7,6 +7,7 @@ observably present (or absent) in the generated project, so a regression fails a
 rather than passing unnoticed.
 """
 
+import yaml
 from _workflow_expressions import injection_sites
 
 WORKFLOW_NAMES = [
@@ -37,6 +38,34 @@ def test_workflows_default_to_read_only_token(copie):
         # A top-level (column-0) permissions block granting no more than contents: read.
         assert "\npermissions:\n  contents: read\n" in content, f"{name} has no top-level read-only permissions default"
     assert workflows.exists()
+
+
+def test_every_checkout_drops_its_credentials(copie):
+    """Every ``actions/checkout`` step sets ``persist-credentials: false``.
+
+    By default checkout writes the job token into ``.git/config``, where every later
+    step, and anything a dependency runs during install or test, can read it, and an
+    uploaded workspace artifact can carry it out of the run. No generated job pushes
+    with that persisted token (the changelog PR authenticates with its own App token,
+    releases use ``GH_TOKEN``), so nothing needs it left on disk.
+    """
+    result = copie.copy(extra_answers={"include_actions": True, "repo_visibility": "public"})
+    workflows = sorted((result.project_dir / ".github" / "workflows").glob("*.yml"))
+    assert workflows
+    checkouts = 0
+    for path in workflows:
+        steps = [
+            step
+            for job in (yaml.safe_load(path.read_text(encoding="utf-8")).get("jobs") or {}).values()
+            for step in job.get("steps") or []
+            if str(step.get("uses", "")).startswith("actions/checkout@")
+        ]
+        for step in steps:
+            checkouts += 1
+            assert (step.get("with") or {}).get("persist-credentials") is False, (
+                f"{path.name}: a checkout step leaves the job token in .git/config"
+            )
+    assert checkouts, "no checkout steps found; the test is not looking at the workflows"
 
 
 def test_codeql_and_scorecard_ship_for_public(copie):
