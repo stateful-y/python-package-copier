@@ -196,7 +196,7 @@ def _required_checks_on_default_branch():
     if shutil.which("gh") is None:  # pragma: no cover - depends on the runner having gh
         return None
     probe = subprocess.run(
-        ["gh", "api", "repos/stateful-y/python-package-copier/rulesets"],
+        ["gh", "api", "repos/stateful-y/stateful-y-devkit/rulesets"],
         capture_output=True,
         text=True,
         check=False,
@@ -206,7 +206,7 @@ def _required_checks_on_default_branch():
     details = []
     for ruleset in json.loads(probe.stdout):
         detail = subprocess.run(
-            ["gh", "api", f"repos/stateful-y/python-package-copier/rulesets/{ruleset['id']}"],
+            ["gh", "api", f"repos/stateful-y/stateful-y-devkit/rulesets/{ruleset['id']}"],
             capture_output=True,
             text=True,
             check=False,

@@ -9,7 +9,7 @@ that project runs `copier update`; projects are not patched in place.
 ## Reporting a vulnerability
 
 Please report security vulnerabilities privately through GitHub's
-[private vulnerability reporting](https://github.com/stateful-y/python-package-copier/security/advisories/new)
+[private vulnerability reporting](https://github.com/stateful-y/stateful-y-devkit/security/advisories/new)
 rather than opening a public issue.
 
 We aim to acknowledge a report within a few working days and will keep you updated as

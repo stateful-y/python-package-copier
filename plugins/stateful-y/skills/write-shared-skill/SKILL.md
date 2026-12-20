@@ -1,18 +1,18 @@
 ---
 name: write-shared-skill
-description: "Write a skill for the shared stateful-y plugin: a new skill, a moved skill, or a revision, with a review and eval runs. Use when the user wants to create a shared agent skill, share a skill across stateful-y repositories, or add a skill to python-package-copier. Also use it to change, improve or fix a skill of the stateful-y plugin, even if the user does not name this skill. Do not use it for the generated openspec-* skills, which a script writes."
+description: "Write a skill for the shared stateful-y plugin: a new skill, a moved skill, or a revision, with a review and eval runs. Use when the user wants to create a shared agent skill, share a skill across stateful-y repositories, or add a skill to stateful-y-devkit. Also use it to change, improve or fix a skill of the stateful-y plugin, even if the user does not name this skill. Do not use it for the generated openspec-* skills, which a script writes."
 ---
 
 # Write a Shared Skill
 
-Guide a contributor through writing one skill in the plugin in python-package-copier. The skill text
+Guide a contributor through writing one skill in the plugin in stateful-y-devkit. The skill text
 follows one rules file, and one reviewer reads it. Then eval runs test it: each eval is a test
 prompt with expectations that a grader judges true or false. Each prompt runs with the skill, and
 for a revision also with the version on `main`.
 
 Take the folder this skill was loaded from and make it an absolute path, `<this>`. Its files are
 `<this>/skill-rules.md` (the rules) and `<this>/references/eval-runs.md` (the eval procedure).
-Work in a checkout of python-package-copier, `<root>`, on a branch from `main`.
+Work in a checkout of stateful-y-devkit, `<root>`, on a branch from `main`.
 
 ## Modes
 
@@ -121,7 +121,7 @@ show the failure.
 
 ## Step 7: Open the pull request and report
 
-Open one pull request in python-package-copier with the `pr` skill. Then report:
+Open one pull request in stateful-y-devkit with the `pr` skill. Then report:
 
 - the pull request link, the mode, and the skill folder;
 - every direct form fix, and each behaviour finding with the contributor's decision;

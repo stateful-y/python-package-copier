@@ -1,6 +1,6 @@
 ---
 name: fan-out-to-packages
-description: Roll a template change out to every stateful-y package generated from python-package-copier, one agent per repo in parallel. Use when a template release must reach the fleet, when auditing all generated projects for a shared defect, or when applying a docs/config convention everywhere. Covers the eight repos and what differs between them, the copier update hazards that destroy local content silently, the per-repo invariants, and the verification discipline that stops a green result from being meaningless.
+description: Roll a template change out to every stateful-y package generated from stateful-y-devkit, one agent per repo in parallel. Use when a template release must reach the fleet, when auditing all generated projects for a shared defect, or when applying a docs/config convention everywhere. Covers the eight repos and what differs between them, the copier update hazards that destroy local content silently, the per-repo invariants, and the verification discipline that stops a green result from being meaningless.
 ---
 
 # Fan Out To Packages
@@ -494,7 +494,7 @@ checked.
 shipped `renovate-automerge.yml`, whose approve step needs
 `can_approve_pull_request_reviews`. That was set at the **org** level and three of the eight repos
 carried an explicit repo-level `false` that the org value does **not** override
-(python-package-copier, kedro-dagster, yohou-nixtla — **all three fixed on 2026-08-13; all eight
+(stateful-y-devkit, kedro-dagster, yohou-nixtla — **all three fixed on 2026-08-13; all eight
 now read `true`, so do not re-report them, but DO re-read the setting rather than trusting this
 sentence**). The workflow merged green in all eight, its
 guard correctly declined on every human PR so the approve step never executed, and the 403 would

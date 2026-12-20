@@ -17,7 +17,7 @@
 #
 # The generated projects get the equivalent file from
 # `template/.github/{% if include_actions and repo_visibility == 'public' %}codeql{% endif %}/`.
-name: "python-package-copier (source only)"
+name: "stateful-y-devkit (source only)"
 
 paths-ignore:
   - tests

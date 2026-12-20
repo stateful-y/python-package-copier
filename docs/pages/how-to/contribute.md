@@ -1,12 +1,12 @@
 # How to Contribute to the Template
 
-We welcome contributions to python-package-copier! This guide helps you get set up and submit your first pull request.
+We welcome contributions to stateful-y-devkit! This guide helps you get set up and submit your first pull request.
 
 ## Types of Contributions
 
 Not sure where to start? Pick a path:
 
-- **Report a bug**: [Open an issue](https://github.com/stateful-y/python-package-copier/issues/new) with steps to reproduce, expected behavior, and your environment (Python, uv, copier versions)
+- **Report a bug**: [Open an issue](https://github.com/stateful-y/stateful-y-devkit/issues/new) with steps to reproduce, expected behavior, and your environment (Python, uv, copier versions)
 - **Fix a bug**: Find an open issue, comment that you're working on it, then follow the development workflow below
 - **Add a template feature**: Update `copier.yml` + `template/` files + tests - see [Modifying the Template](#modifying-the-template)
 - **Improve documentation**: Edit files in `docs/` and run `just serve` to preview
@@ -17,7 +17,7 @@ Not sure where to start? Pick a path:
     This repository has three distinct layers. Understanding them prevents most mistakes.
 
 ```text
-python-package-copier/
+stateful-y-devkit/
 ├── copier.yml          # Template configuration (prompts/variables)
 ├── template/           # Jinja2 source files → what users GET
 │   ├── pyproject.toml.jinja
@@ -40,8 +40,8 @@ Changes to files in `template/` affect what users get. Changes to root files aff
 ## Setup
 
 ```bash
-git clone https://github.com/stateful-y/python-package-copier.git
-cd python-package-copier
+git clone https://github.com/stateful-y/stateful-y-devkit.git
+cd stateful-y-devkit
 
 # Install dependencies
 uv sync --group test --group docs

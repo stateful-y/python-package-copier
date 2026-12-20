@@ -1,14 +1,14 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/stateful-y/python-package-copier/main/docs/assets/logo_light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/stateful-y/python-package-copier/main/docs/assets/logo_dark.png">
-    <img src="https://raw.githubusercontent.com/stateful-y/python-package-copier/main/docs/assets/logo_light.png" alt="python-package-copier">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/stateful-y/stateful-y-devkit/main/docs/assets/logo_light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/stateful-y/stateful-y-devkit/main/docs/assets/logo_dark.png">
+    <img src="https://raw.githubusercontent.com/stateful-y/stateful-y-devkit/main/docs/assets/logo_light.png" alt="stateful-y-devkit">
   </picture>
 </p>
 
 
 [![Python Version](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
-[![Tests](https://github.com/stateful-y/python-package-copier/workflows/Tests/badge.svg)](https://github.com/stateful-y/python-package-copier/actions/workflows/tests.yml)
+[![Tests](https://github.com/stateful-y/stateful-y-devkit/workflows/Tests/badge.svg)](https://github.com/stateful-y/stateful-y-devkit/actions/workflows/tests.yml)
 [![Documentation](https://readthedocs.org/projects/python-package-copier/badge/?version=latest)](https://python-package-copier.readthedocs.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -20,7 +20,7 @@ A modern, production-ready Python package template using [Copier](https://copier
 
 ```bash
 # Create a new package
-uvx copier copy --trust gh:stateful-y/python-package-copier my-package
+uvx copier copy --trust gh:stateful-y/stateful-y-devkit my-package
 
 # Initialize
 cd my-package
@@ -46,7 +46,7 @@ uv run pytest
 This repository is also a plugin marketplace. The `stateful-y` plugin holds shared agent skills for Claude Code and Codex:
 
 ```bash
-claude plugin marketplace add stateful-y/python-package-copier
+claude plugin marketplace add stateful-y/stateful-y-devkit
 claude plugin install stateful-y@stateful-y
 ```
 
@@ -56,8 +56,8 @@ See [Install the agent skills](https://python-package-copier.readthedocs.io/page
 
 ```bash
 # Clone and setup
-git clone https://github.com/stateful-y/python-package-copier.git
-cd python-package-copier
+git clone https://github.com/stateful-y/stateful-y-devkit.git
+cd stateful-y-devkit
 uv sync --group test --group docs
 
 # Run unit tests (recommended during development)

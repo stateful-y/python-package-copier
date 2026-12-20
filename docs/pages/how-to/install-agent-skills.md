@@ -14,7 +14,7 @@ Codex, and keep it current. The plugin is separate from the template: you can us
 ### 1. Install in Claude Code
 
 ```console
-claude plugin marketplace add stateful-y/python-package-copier
+claude plugin marketplace add stateful-y/stateful-y-devkit
 claude plugin install stateful-y@stateful-y
 ```
 
@@ -29,7 +29,7 @@ To update by hand, run `claude plugin update stateful-y@stateful-y`.
 ### 3. Install in Codex
 
 ```console
-codex plugin marketplace add stateful-y/python-package-copier
+codex plugin marketplace add stateful-y/stateful-y-devkit
 codex plugin add stateful-y@stateful-y
 ```
 
@@ -42,14 +42,15 @@ In Claude Code, a plugin skill has the plugin's name as a prefix, for example
 
 ## Offer the plugin in a repository
 
-Add this to the repository's `.claude/settings.json`. Claude Code then offers the plugin to each
+A project generated from the template already has this file. In any other repository, add this to
+`.claude/settings.json`. Claude Code then offers the plugin to each
 person who trusts the folder:
 
 ```json
 {
   "extraKnownMarketplaces": {
     "stateful-y": {
-      "source": { "source": "github", "repo": "stateful-y/python-package-copier" }
+      "source": { "source": "github", "repo": "stateful-y/stateful-y-devkit" }
     }
   },
   "enabledPlugins": { "stateful-y@stateful-y": true }

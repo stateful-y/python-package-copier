@@ -1207,98 +1207,6 @@ wheels = [
 ]
 
 [[package]]
-name = "python-package-copier"
-source = { editable = "." }
-
-[package.dev-dependencies]
-dev = [
-    { name = "copier" },
-    { name = "covdefaults" },
-    { name = "interrogate" },
-    { name = "mkdocs" },
-    { name = "mkdocs-material" },
-    { name = "mkdocstrings", extra = ["python"] },
-    { name = "pillow" },
-    { name = "prek" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "pytest-mock" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-    { name = "rumdl" },
-    { name = "zensical" },
-]
-docs = [
-    { name = "mkdocs" },
-    { name = "mkdocs-material" },
-    { name = "mkdocstrings", extra = ["python"] },
-    { name = "zensical" },
-]
-fix = [
-    { name = "prek" },
-]
-lint = [
-    { name = "interrogate" },
-    { name = "ruff" },
-    { name = "rumdl" },
-]
-tests = [
-    { name = "copier" },
-    { name = "covdefaults" },
-    { name = "mkdocs" },
-    { name = "pillow" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "pytest-mock" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "copier", specifier = ">=9.17.0" },
-    { name = "covdefaults", specifier = ">=2.3" },
-    { name = "interrogate", specifier = "==1.7.0" },
-    { name = "mkdocs", specifier = ">=1.6.0" },
-    { name = "mkdocs-material", specifier = ">=9.7.7" },
-    { name = "mkdocstrings", extras = ["python"], specifier = ">=1.0.6" },
-    { name = "pillow", specifier = ">=10.1" },
-    { name = "prek", specifier = ">=0.4.10" },
-    { name = "pytest", specifier = ">=9.1.1" },
-    { name = "pytest-cov", specifier = ">=7.1.0" },
-    { name = "pytest-mock", specifier = ">=3.14" },
-    { name = "pytest-xdist", specifier = ">=3.8" },
-    { name = "ruff", specifier = "==0.17.8" },
-    { name = "rumdl", specifier = "==0.4.2" },
-    { name = "zensical", specifier = ">=0.0.51" },
-]
-docs = [
-    { name = "mkdocs", specifier = ">=1.6.0" },
-    { name = "mkdocs-material", specifier = ">=9.7.7" },
-    { name = "mkdocstrings", extras = ["python"], specifier = ">=1.0.6" },
-    { name = "zensical", specifier = ">=0.0.51" },
-]
-fix = [{ name = "prek", specifier = ">=0.4.10" }]
-lint = [
-    { name = "interrogate", specifier = "==1.7.0" },
-    { name = "ruff", specifier = "==0.17.8" },
-    { name = "rumdl", specifier = "==0.4.2" },
-]
-tests = [
-    { name = "copier", specifier = ">=9.17.0" },
-    { name = "covdefaults", specifier = ">=2.3" },
-    { name = "mkdocs", specifier = ">=1.6" },
-    { name = "pillow", specifier = ">=10.1" },
-    { name = "pytest", specifier = ">=9.1.1" },
-    { name = "pytest-cov", specifier = ">=7.1.0" },
-    { name = "pytest-mock", specifier = ">=3.14" },
-    { name = "pytest-xdist", specifier = ">=3.8" },
-    { name = "ruff", specifier = "==0.17.8" },
-]
-
-[[package]]
 name = "pyyaml"
 version = "6.0.4"
 source = { registry = "https://pypi.org/simple" }
@@ -1448,6 +1356,98 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/f7/89/db231348eb964d6e7d9320d7f9d2ff48eca405ffd0e57286034dae051ad2/rumdl-0.4.2-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:395a26bcfe84978c3e1d681ebf1c7f17b28a0ee1fb3a349cf8efbd50d6d1e1c5", size = 9165080, upload-time = "2026-12-11T09:20:35.191Z" },
     { url = "https://files.pythonhosted.org/packages/da/64/1ca3f4c5a36fc24245c99a5d64a6f43d007f9f5475ce69c8039c4155e853/rumdl-0.4.2-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:efc7ebda06cde9ca6c02081923031d69e79a709ba279c386f56584ae14d0d8b4", size = 9853169, upload-time = "2026-12-11T09:20:43.959Z" },
     { url = "https://files.pythonhosted.org/packages/82/d6/7c5231b7a4c941014a88993b7427e19521e6ec6758a7f58d1b32ccb74467/rumdl-0.4.2-py3-none-win_amd64.whl", hash = "sha256:6004a9320466812292e572ab9757af6e2dbc953b93db533cc9023ae797f2113d", size = 10162132, upload-time = "2026-12-11T09:20:39.441Z" },
+]
+
+[[package]]
+name = "stateful-y-devkit"
+source = { editable = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "copier" },
+    { name = "covdefaults" },
+    { name = "interrogate" },
+    { name = "mkdocs" },
+    { name = "mkdocs-material" },
+    { name = "mkdocstrings", extra = ["python"] },
+    { name = "pillow" },
+    { name = "prek" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-mock" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+    { name = "rumdl" },
+    { name = "zensical" },
+]
+docs = [
+    { name = "mkdocs" },
+    { name = "mkdocs-material" },
+    { name = "mkdocstrings", extra = ["python"] },
+    { name = "zensical" },
+]
+fix = [
+    { name = "prek" },
+]
+lint = [
+    { name = "interrogate" },
+    { name = "ruff" },
+    { name = "rumdl" },
+]
+tests = [
+    { name = "copier" },
+    { name = "covdefaults" },
+    { name = "mkdocs" },
+    { name = "pillow" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-mock" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "copier", specifier = ">=9.17.0" },
+    { name = "covdefaults", specifier = ">=2.3" },
+    { name = "interrogate", specifier = "==1.7.0" },
+    { name = "mkdocs", specifier = ">=1.6.0" },
+    { name = "mkdocs-material", specifier = ">=9.7.7" },
+    { name = "mkdocstrings", extras = ["python"], specifier = ">=1.0.6" },
+    { name = "pillow", specifier = ">=10.1" },
+    { name = "prek", specifier = ">=0.4.10" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
+    { name = "pytest-mock", specifier = ">=3.14" },
+    { name = "pytest-xdist", specifier = ">=3.8" },
+    { name = "ruff", specifier = "==0.17.8" },
+    { name = "rumdl", specifier = "==0.4.2" },
+    { name = "zensical", specifier = ">=0.0.51" },
+]
+docs = [
+    { name = "mkdocs", specifier = ">=1.6.0" },
+    { name = "mkdocs-material", specifier = ">=9.7.7" },
+    { name = "mkdocstrings", extras = ["python"], specifier = ">=1.0.6" },
+    { name = "zensical", specifier = ">=0.0.51" },
+]
+fix = [{ name = "prek", specifier = ">=0.4.10" }]
+lint = [
+    { name = "interrogate", specifier = "==1.7.0" },
+    { name = "ruff", specifier = "==0.17.8" },
+    { name = "rumdl", specifier = "==0.4.2" },
+]
+tests = [
+    { name = "copier", specifier = ">=9.17.0" },
+    { name = "covdefaults", specifier = ">=2.3" },
+    { name = "mkdocs", specifier = ">=1.6" },
+    { name = "pillow", specifier = ">=10.1" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
+    { name = "pytest-mock", specifier = ">=3.14" },
+    { name = "pytest-xdist", specifier = ">=3.8" },
+    { name = "ruff", specifier = "==0.17.8" },
 ]
 
 [[package]]

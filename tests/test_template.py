@@ -1711,7 +1711,7 @@ def test_copier_answers_stores_all_user_inputs(copie):
     # Verify copier metadata is present
     assert "_commit:" in content, "Missing _commit in .copier-answers.yml"
     assert "_src_path:" in content, "Missing _src_path in .copier-answers.yml"
-    assert "gh:stateful-y/python-package-copier" in content
+    assert "gh:stateful-y/stateful-y-devkit" in content
 
     # Verify all user answers are stored
     assert "author_email: jane@example.com" in content
@@ -2104,6 +2104,24 @@ def test_claude_skills_not_gitignored(copie_session_default):
     assert not re.search(r"^\.claude/$", gitignore, re.MULTILINE), (
         "'.claude/' excludes the directory and makes '!.claude/skills/' unreachable"
     )
+
+
+def test_claude_settings_enable_the_skills_plugin(copie_session_default):
+    """Test that generated projects track a settings file that enables the shared plugin."""
+    project_dir = copie_session_default.project_dir
+
+    settings = json.loads((project_dir / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    catalog = json.loads(
+        (Path(__file__).parents[1] / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
+    )
+    marketplace = catalog["name"]
+    assert marketplace in settings["extraKnownMarketplaces"]
+    for plugin in catalog["plugins"]:
+        assert settings["enabledPlugins"][f"{plugin['name']}@{marketplace}"] is True
+
+    # The last matching rule decides, so the exception must follow ".claude/*".
+    rules = (project_dir / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert rules.index("!.claude/settings.json") > rules.index(".claude/*")
 
 
 # The build steps the docs tooling imports as siblings. They are plain top-level

@@ -6,12 +6,12 @@ replace the template's placeholder wordmark in a project created with `generate_
 
 ## Prerequisites
 
-- A project generated from python-package-copier
+- A project generated from stateful-y-devkit
 - [uv](https://docs.astral.sh/uv/) installed
 - A local checkout of the template:
 
 ```bash
-git clone https://github.com/stateful-y/python-package-copier.git
+git clone https://github.com/stateful-y/stateful-y-devkit.git
 ```
 
 ## Render the Logos
@@ -20,7 +20,7 @@ From your project's root directory, run the template's generator with your wordm
 highlighted part, and a trailing `_` is drawn in teal:
 
 ```bash
-uv run --script ../python-package-copier/brand/generate_logos.py \
+uv run --script ../stateful-y-devkit/brand/generate_logos.py \
     --text "my-awesome[package]_" \
     --out docs/assets \
     --force

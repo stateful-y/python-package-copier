@@ -239,6 +239,8 @@ Desktop.ini
 # leading "/" like everything else here, so template/.claude/ is untouched.
 /.claude/*
 !/.claude/skills/
+# Shared settings: they offer the stateful-y skills plugin.
+!/.claude/settings.json
 
 # openspec installs its own skills and commands. They are tool state that openspec
 # rewrites, not project content -- the same reason /.github/skills/openspec-*/ and

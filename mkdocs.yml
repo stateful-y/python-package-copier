@@ -1,4 +1,4 @@
-site_name: Python Package Copier
+site_name: Stateful-y Devkit
 site_description: A modern Python package template based on copier using uv, ruff, ty, pytest, mkdocs, and nox
 site_author: GitHub Contributors
 site_url: https://python-package-copier.readthedocs.io/
@@ -6,7 +6,7 @@ site_url: https://python-package-copier.readthedocs.io/
 # at the repo root. Must stay `.artifacts/site` and never `.artifacts` itself:
 # the build empties site_dir first, so the parent would take the caches with it.
 site_dir: .artifacts/site
-repo_url: https://github.com/stateful-y/python-package-copier
+repo_url: https://github.com/stateful-y/stateful-y-devkit
 edit_uri: edit/main/docs/
 
 # The theme override moved out of docs_dir to docs_build/, so no build tooling

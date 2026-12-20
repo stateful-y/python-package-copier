@@ -53,7 +53,7 @@ Findings per category:
   except in these three cases:
   - The project states why it diverges, in a comment or a profile note.
   - The project template wrote the copy. This holds when `_src_path` in `.copier-answers.yml` names
-    `python-package-copier`, and the skill is `diataxis-docs-planner`, `diataxis-tutorial-writer`,
+    `stateful-y-devkit`, or `python-package-copier`, its old name, and the skill is `diataxis-docs-planner`, `diataxis-tutorial-writer`,
     `diataxis-howto-writer`, `diataxis-reference-writer`, `diataxis-explanation-writer`,
     `diataxis-notebook-writer` or `polish-changelog`. A template update keeps these copies current.
   - The OpenSpec CLI wrote the copy. The skill is then named `openspec` or `openspec-*`, and its

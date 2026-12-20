@@ -1,10 +1,10 @@
 # About the Architecture
 
-This page explains how python-package-copier is designed and how the template maps to generated projects.
+This page explains how stateful-y-devkit is designed and how the template maps to generated projects.
 
 ## How Template Generation Works
 
-Python-package-copier is a [Copier](https://copier.readthedocs.io/) template - a collection of Jinja2 files that Copier renders into a complete Python project based on user answers.
+Stateful-y-devkit is a [Copier](https://copier.readthedocs.io/) template - a collection of Jinja2 files that Copier renders into a complete Python project based on user answers.
 
 ```mermaid
 graph LR
