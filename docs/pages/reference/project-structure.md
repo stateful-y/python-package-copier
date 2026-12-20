@@ -4,6 +4,8 @@
 
 ```text
 my-package/
+├── .claude/
+│   └── settings.json
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── bug_report.yml
@@ -65,6 +67,7 @@ my-package/
 | `.pre-commit-config.yaml` | Git hook configuration for code quality |
 | `.readthedocs.yml` | ReadTheDocs build configuration |
 | `.editorconfig` | Editor-neutral formatting settings |
+| `.claude/settings.json` | Shared Claude Code settings. Adds the `stateful-y` marketplace and enables its [agent skills plugin](agent-skills-plugin.md) |
 | `LICENSE` | Project license (based on `license` template variable) |
 | `CHANGELOG.md` | Auto-generated changelog from conventional commits |
 | `CLAUDE.md` | Project instructions for AI coding assistants. Seeded once, then owned by your project: template updates never overwrite it (see [Update from Template](../how-to/update-template.md#claudemd-and-other-seed-once-files)) |

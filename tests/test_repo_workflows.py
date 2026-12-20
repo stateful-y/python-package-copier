@@ -253,6 +253,20 @@ def test_repo_skill_mirrors_are_byte_identical():
     assert not differing, f"skill mirrors differ in content: {differing}"
 
 
+def test_repo_claude_settings_match_the_template():
+    """This repo enables the shared plugin with the same tracked file it ships.
+
+    `--no-index` makes git judge the path by the ignore rules alone. Without it, a file
+    that is already tracked never counts as ignored.
+    """
+    settings = ".claude/settings.json"
+    assert (_REPO / settings).read_bytes() == (_REPO / "template" / settings).read_bytes()
+    ignored = subprocess.run(
+        ["git", "check-ignore", "-q", "--no-index", settings], cwd=_REPO, capture_output=True, check=False
+    )
+    assert ignored.returncode == 1, f"{settings} is gitignored, or git could not check it"
+
+
 _INSTRUCTION_FILES = (Path("CLAUDE.md"), Path(".github/copilot-instructions.md"))
 
 

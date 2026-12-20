@@ -83,6 +83,10 @@ Template updates can include:
 - **Tool configuration** - ruff rules, coverage settings, pre-commit hooks
 - **Documentation scaffolding** - new doc pages, improved templates
 - **Build system** - dependency group changes, hatchling config
+- **Agent settings** - `.claude/settings.json`, which enables the `stateful-y` [agent skills plugin](../reference/agent-skills-plugin.md)
+
+If your project already has its own `.claude/settings.json`, keep your entries and add the
+template's `extraKnownMarketplaces` and `enabledPlugins` entries beside them.
 
 ## What Is Preserved
 
