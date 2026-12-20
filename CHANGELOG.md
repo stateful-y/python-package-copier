@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.46.0] - 2026-12-19
+
+This **minor release** includes 3 commits.
+
+
+### Features
+- Add the stateful-y plugin of shared agent skills  ([#626](https://github.com/stateful-y/python-package-copier/pull/626)) by @gtauzin
+
+### Bug Fixes
+- Start QA on request only and correct false findings  ([#627](https://github.com/stateful-y/python-package-copier/pull/627)) by @gtauzin
+- Ask before full QA runs and fix low findings  ([#628](https://github.com/stateful-y/python-package-copier/pull/628)) by @gtauzin
+
+### Contributors
+
+Thanks to all contributors for this release:
+- @gtauzin
+
 ## [0.45.5] - 2026-11-26
 
 This **patch release** includes 4 commits.
