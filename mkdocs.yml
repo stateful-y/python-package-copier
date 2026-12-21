@@ -1,7 +1,7 @@
 site_name: Stateful-y Devkit
 site_description: A modern Python package template based on copier using uv, ruff, ty, pytest, mkdocs, and nox
 site_author: GitHub Contributors
-site_url: https://python-package-copier.readthedocs.io/
+site_url: https://stateful-y-devkit.readthedocs.io/
 # Throwaway build output goes under `.artifacts/` instead of dropping a `site/`
 # at the repo root. Must stay `.artifacts/site` and never `.artifacts` itself:
 # the build empties site_dir first, so the parent would take the caches with it.
