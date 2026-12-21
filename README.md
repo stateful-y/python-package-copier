@@ -9,12 +9,12 @@
 
 [![Python Version](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![Tests](https://github.com/stateful-y/stateful-y-devkit/workflows/Tests/badge.svg)](https://github.com/stateful-y/stateful-y-devkit/actions/workflows/tests.yml)
-[![Documentation](https://readthedocs.org/projects/python-package-copier/badge/?version=latest)](https://python-package-copier.readthedocs.io/)
+[![Documentation](https://readthedocs.org/projects/stateful-y-devkit/badge/?version=latest)](https://stateful-y-devkit.readthedocs.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A modern, production-ready Python package template using [Copier](https://copier.readthedocs.io/). Save hours of setup time with best practices, modern tooling (uv, ruff, ty, pytest), and comprehensive CI/CD pipelines already configured.
 
-📚 **[Full Documentation](https://python-package-copier.readthedocs.io/)**
+📚 **[Full Documentation](https://stateful-y-devkit.readthedocs.io/)**
 
 ## Quick Start
 
@@ -50,7 +50,7 @@ claude plugin marketplace add stateful-y/stateful-y-devkit
 claude plugin install stateful-y@stateful-y
 ```
 
-See [Install the agent skills](https://python-package-copier.readthedocs.io/pages/how-to/install-agent-skills/) for Codex and updates.
+See [Install the agent skills](https://stateful-y-devkit.readthedocs.io/en/latest/pages/how-to/install-agent-skills/) for Codex and updates.
 
 ## Template Development
 
@@ -84,7 +84,7 @@ just gen lint                   # Run linters
 just examples=false gen build   # Without examples
 ```
 
-See the [Contributing Guide](https://python-package-copier.readthedocs.io/pages/contributing/) for complete development and testing documentation.
+See the [Contributing Guide](https://stateful-y-devkit.readthedocs.io/en/latest/pages/how-to/contribute/) for complete development and testing documentation.
 
 ## License
 

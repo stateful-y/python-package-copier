@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/stateful-y/stateful-y-devkit/discussions
     about: Please use GitHub Discussions for questions and general discussions
   - name: Documentation
-    url: https://python-package-copier.readthedocs.io/
+    url: https://stateful-y-devkit.readthedocs.io/
     about: Check the documentation for guides and references
