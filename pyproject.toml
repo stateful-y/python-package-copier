@@ -46,7 +46,7 @@ lint = [
     # fail unchanged files. Pinned, linters move only in the `lint-tools` PR.
     "interrogate==1.7.0",
     "ruff==0.17.8",
-    "rumdl==0.4.2",
+    "rumdl==0.4.4",
 ]
 docs = [
     # Zensical (successor to Material for MkDocs) builds this repo's own docs;
