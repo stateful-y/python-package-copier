@@ -164,7 +164,7 @@ jobs:
         run: uv run --group tests pytest tests/ -m "not slow and not integration" -n auto --cov=tests --cov-report=xml --cov-fail-under=0
 
       - name: Upload coverage to Codecov (tokenless via OIDC)
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         with:
           use_oidc: true
           # Must be the path `[tool.coverage.xml] output` in pyproject.toml writes.
