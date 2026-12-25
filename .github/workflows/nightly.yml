@@ -55,7 +55,7 @@ jobs:
           # with "Disk quota exceeded". runner.temp is on the work disk.
           TMPDIR: ${{ runner.temp }}
         # renovate: datasource=pypi depName=nox
-        run: uvx nox@2026.10.20 -s test-${{ matrix.python-version }}
+        run: uvx nox@2026.12.24 -s test-${{ matrix.python-version }}
 
   create-issue-on-failure:
     needs: test

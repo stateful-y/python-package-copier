@@ -54,7 +54,7 @@ jobs:
           # TEMP on every OS, so this also holds on the Windows and macOS legs.
           TMPDIR: ${{ runner.temp }}
         # renovate: datasource=pypi depName=nox
-        run: uvx nox@2026.10.20 -s test_fast-${{ matrix.python-version }}
+        run: uvx nox@2026.12.24 -s test_fast-${{ matrix.python-version }}
 
   # Full test suite runs on Ubuntu when PR is not draft or on main branch
   test-full:
@@ -93,7 +93,7 @@ jobs:
           # is emptied between jobs.
           TMPDIR: ${{ runner.temp }}
         # renovate: datasource=pypi depName=nox
-        run: uvx nox@2026.10.20 -s test-${{ matrix.python-version }}
+        run: uvx nox@2026.12.24 -s test-${{ matrix.python-version }}
 
   lint:
     name: Lint and format
@@ -114,7 +114,7 @@ jobs:
       - name: Run hooks with nox
         run: |
           # renovate: datasource=pypi depName=nox
-          uvx nox@2026.10.20 -s fix
+          uvx nox@2026.12.24 -s fix
 
   # Secret scanning. Runs the gitleaks binary directly (not gitleaks-action, which
   # requires a paid license for private org repos). It is a dependency of the ci-passed
