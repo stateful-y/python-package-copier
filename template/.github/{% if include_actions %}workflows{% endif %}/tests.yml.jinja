@@ -51,7 +51,7 @@ jobs:
 
       - name: Install nox
         # renovate: datasource=pypi depName=nox
-        run: uv tool install nox==2026.10.20
+        run: uv tool install nox==2026.12.24
 
       - name: Set up Python {% raw %}${{ matrix.python-version }}{% endraw %}
         run: uv python install {% raw %}${{ matrix.python-version }}{% endraw %}
@@ -87,7 +87,7 @@ jobs:
 
       - name: Install nox
         # renovate: datasource=pypi depName=nox
-        run: uv tool install nox==2026.10.20
+        run: uv tool install nox==2026.12.24
 
       - name: Set up Python {{ min_python_version }}
         run: uv python install {{ min_python_version }}
@@ -133,7 +133,7 @@ jobs:
 
       - name: Install nox
         # renovate: datasource=pypi depName=nox
-        run: uv tool install nox==2026.10.20
+        run: uv tool install nox==2026.12.24
 
       - name: Set up Python {% raw %}${{ matrix.python-version }}{% endraw %}
         run: uv python install {% raw %}${{ matrix.python-version }}{% endraw %}
@@ -155,7 +155,7 @@ jobs:
 {% endif %}          file: {% raw %}'${{ github.workspace }}/.artifacts/junit.xml'{% endraw %}
 
       - name: Upload coverage report to Codecov
-        uses: codecov/codecov-action@v7.1.1
+        uses: codecov/codecov-action@v7.2.0
         if: {% raw %}${{ matrix.python-version == '{% endraw %}{{ min_python_version }}{% raw %}'{% endraw %}{% if repo_visibility != 'public' %}{% raw %} && env.CODECOV_TOKEN != ''{% endraw %}{% endif %}{% raw %} }}{% endraw %}
         with:
 {% if repo_visibility == 'public' %}          use_oidc: true
@@ -191,7 +191,7 @@ jobs:
 
       - name: Install nox
         # renovate: datasource=pypi depName=nox
-        run: uv tool install nox==2026.10.20
+        run: uv tool install nox==2026.12.24
 
       - name: Set up Python
         # Pin the newest supported Python: a bare `uv python install` takes the newest
@@ -224,7 +224,7 @@ jobs:
 
       - name: Install nox
         # renovate: datasource=pypi depName=nox
-        run: uv tool install nox==2026.10.20
+        run: uv tool install nox==2026.12.24
 
       - name: Set up Python
         run: uv python install {{ min_python_version }}
@@ -254,7 +254,7 @@ jobs:
 
       - name: Install nox
         # renovate: datasource=pypi depName=nox
-        run: uv tool install nox==2026.10.20
+        run: uv tool install nox==2026.12.24
 
       - name: Set up Python
         run: uv python install {{ min_python_version }}
@@ -362,7 +362,7 @@ jobs:
 
       - name: Install nox
         # renovate: datasource=pypi depName=nox
-        run: uv tool install nox==2026.10.20
+        run: uv tool install nox==2026.12.24
 
       - name: Set up Python
         run: uv python install {{ min_python_version }}
